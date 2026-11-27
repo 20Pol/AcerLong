@@ -81,14 +81,16 @@ h1.page { font-size: 22px; font-weight: 700; color: var(--navy); margin-bottom: 
 .login-brand { background: var(--navy); border-bottom: 3px solid var(--amarillo); padding: 16px 24px; }
 .login-brand img { display: block; max-width: 100%; height: auto; }
 .login-title { color: var(--navy); font-size: 24px; font-weight: 750; margin: 0 0 4px; }
-.guia { width: min(420px, calc(100% - 24px)); max-height: calc(100dvh - 24px); margin: auto 16px 16px auto;
+.guia { width: min(520px, calc(100% - 24px)); max-height: calc(100dvh - 24px); margin: auto 16px 16px auto;
     padding: 0; border: 1px solid var(--borde); border-top: 4px solid var(--amarillo); border-radius: 12px;
     background: #fff; color: var(--navy); box-shadow: 0 12px 40px #172c5433; }
 .guia::backdrop { background: #172c543f; }
 .guia-header, .guia-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; }
 .guia-header { background: #edf2fa; }
-.guia-body { padding: 18px; }
-.guia-body p { color: #465974; margin-bottom: 10px; }
+.guia-body { padding: 18px; max-height: 55dvh; overflow-y: auto; }
+.guia-body section { min-height: 110px; }
+.guia-body h3 { color: var(--navy); }
+.guia-body p { color: #465974; margin-bottom: 10px; line-height: 1.55; }
 .guia-progreso { color: var(--azul-oscuro); font-size: 12px; font-weight: 650; }
 .guia-footer { border-top: 1px solid var(--borde); }
 @media (max-width: 768px) {

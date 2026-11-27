@@ -1,37 +1,14 @@
 <dialog id="guia-inicio" class="guia" aria-labelledby="guia-titulo"
-        xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+        xmlns:th="http://www.thymeleaf.org"
         th:fragment="recorrido" th:if="${usuarioActual != null}" th:data-usuario="${usuarioActual.id}">
     <header class="guia-header">
         <div>
             <p class="guia-progreso mb-1" id="guia-progreso" aria-live="polite"></p>
-            <h2 id="guia-titulo" class="h5 mb-0" tabindex="-1">Guía de AcerLong VWS</h2>
+            <h2 id="guia-titulo" class="h5 mb-0" tabindex="-1">Guía del módulo</h2>
         </div>
         <button class="btn-close" type="button" id="cerrar-guia" aria-label="Cerrar guía"></button>
     </header>
-    <div class="guia-body">
-        <section data-paso-guia>
-            <h3 class="h6 fw-bold">Panel y tareas pendientes</h3>
-            <p>Empieza en el Panel. La barra «Por hacer» muestra las tareas disponibles para tu rol y te lleva al módulo correspondiente.</p>
-            <a th:href="@{/panel}">Ir al Panel</a>
-        </section>
-        <section data-paso-guia hidden sec:authorize="hasAnyRole('RECEPCIONISTA','OPERADOR','JEFE','ADMIN')">
-            <h3 class="h6 fw-bold">Entrada y ubicación</h3>
-            <p>En Ubicar lotes, selecciona un lote pendiente, revisa las posiciones sugeridas y confirma la ubicación. Usa Traslados para mover lotes ya ubicados.</p>
-            <p sec:authorize="hasAnyRole('RECEPCIONISTA','JEFE','ADMIN')">En Recepción puedes registrar camiones y pesajes antes de ubicar los lotes.</p>
-            <a th:href="@{/ubicaciones}">Ir a Ubicar lotes</a>
-        </section>
-        <section data-paso-guia hidden sec:authorize="hasAnyRole('OPERADOR','DESPACHO','JEFE','ADMIN')">
-            <h3 class="h6 fw-bold">Picking y salida</h3>
-            <p>En Picking, abre una orden pendiente y sigue la ubicación indicada. Escanea primero el QR de la ubicación y luego el del lote para confirmar la tarea.</p>
-            <p sec:authorize="hasAnyRole('DESPACHO','JEFE','ADMIN')">Genera la orden desde Pedidos. Cuando termine el picking, continúa en Despachos.</p>
-            <a th:href="@{/picking}">Ir a Picking</a>
-        </section>
-        <section data-paso-guia hidden>
-            <h3 class="h6 fw-bold">Consulta de inventario</h3>
-            <p>En Stock puedes consultar existencias. Kárdex muestra los movimientos y Trazabilidad permite seguir un lote por su código.</p>
-            <a th:href="@{/inventario/stock}">Ir a Stock</a>
-        </section>
-    </div>
+    <div class="guia-body" id="guia-pasos"></div>
     <footer class="guia-footer">
         <button class="btn btn-sm btn-outline-secondary" type="button" id="guia-anterior">Atrás</button>
         <button class="btn btn-sm btn-primary" type="button" id="guia-siguiente">Siguiente</button>
