@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::main})}">
+<head><title>Ubicación sugerida · AcerLong VWS</title></head>
+<body>
+<main>
+    <h1 class="page">Ubicación sugerida</h1>
+    <div class="row g-3">
+        <div class="col-lg-5">
+            <div class="card h-100"><div class="card-header">Lote</div><div class="card-body">
+                <div class="ubic-grande" th:text="${lote.codigoLote}">LOTE</div>
+                <div th:text="${lote.producto.descripcion}">producto</div>
+                <div class="text-muted small">
+                    <span th:text="${lote.cantidad}">0</span> <span th:text="${lote.producto.unidad}">PQT</span> ·
+                    <span th:text="${lote.pesoKg}">0</span> kg · clase <span th:text="${lote.producto.claseAbc}">A</span> ·
+                    familia <span th:text="${lote.producto.familia}">f</span>
+                </div>
+            </div></div>
+        </div>
+        <div class="col-lg-7">
+            <div class="card h-100"><div class="card-header">Reglas aplicadas</div><div class="card-body small">
+                <div>✔ Zona compatible con la familia del producto</div>
+                <div>✔ Capacidad libre mayor o igual al peso del lote</div>
+                <div>✔ Consolidar con el mismo producto</div>
+                <div>✔ Clase A: cerca de la zona de despacho · resto: mejor ajuste de capacidad</div>
+            </div></div>
+        </div>
+    </div>
+
+    <div class="card mt-3"><div class="card-header">Ubicaciones sugeridas</div>
+        <div class="card-body p-0 table-responsive">
+            <table class="table mb-0">
+                <thead><tr><th>#</th><th>Ubicación</th><th>Zona</th><th style="width:200px">Ocupación</th><th class="text-end">Libre kg</th><th class="text-end">Dist. despacho</th><th>Motivo</th></tr></thead>
+                <tbody>
+                <tr th:each="s, it : ${sugerencias}">
+                    <td th:text="${it.count}">1</td>
+                    <td class="codigo" th:text="${s.ubicacion.codigo}">U</td>
+                    <td th:text="${s.ubicacion.zona.codigo}">Z</td>
+                    <td><div class="progress" style="height:10px"><div class="progress-bar" th:style="'width:' + ${s.ubicacion.ocupacionPct} + '%'"></div></div>
+                        <span class="small" th:text="${s.ubicacion.ocupacionPct} + ' %'">0</span></td>
+                    <td class="text-end" th:text="${#numbers.formatDecimal(s.ubicacion.libreKg, 1, 'COMMA', 0, 'POINT')}">0</td>
+                    <td class="text-end" th:text="${s.ubicacion.distanciaDespachoM} + ' m'">0</td>
+                    <td class="small" th:text="${s.razon}">razon</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(sugerencias)}"><td colspan="7" class="text-center text-danger py-4">No hay ubicaciones con capacidad para este lote</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card mt-3" style="max-width: 640px"><div class="card-header">Confirmar almacenamiento</div><div class="card-body">
+        <form th:action="@{/ubicaciones/confirmar}" method="post">
+            <input type="hidden" name="lote" th:value="${lote.codigoLote}">
+            <input type="hidden" name="sugerida" th:value="${#lists.isEmpty(sugerencias)} ? '' : ${sugerencias[0].ubicacion.codigo}">
+            <label class="form-label" for="ubicacion">Escanee el QR de la ubicación física</label>
+            <div class="input-group input-group-lg">
+                <input class="form-control text-uppercase codigo" id="ubicacion" name="ubicacion" required
+                       th:placeholder="${#lists.isEmpty(sugerencias)} ? 'A-R01-N1-P01' : ${sugerencias[0].ubicacion.codigo}">
+                <button class="btn btn-outline-primary" type="button" data-qr-target="ubicacion"><i class="bi bi-qr-code-scan"></i></button>
+            </div>
+            <label class="form-label mt-3 small" for="motivo">Motivo (solo si usa una ubicación distinta a la sugerida n.° 1)</label>
+            <input class="form-control" id="motivo" name="motivo" maxlength="200">
+            <div class="mt-3 d-flex gap-2">
+                <button class="btn btn-primary btn-xl" type="submit"><i class="bi bi-check2"></i> Confirmar ubicación</button>
+                <a class="btn btn-outline-secondary" th:href="@{/ubicaciones}">Cancelar</a>
+            </div>
+        </form>
+    </div></div>
+    <th:block th:replace="~{fragments/qr :: lector}"></th:block>
+</main>
+</body>
+</html>

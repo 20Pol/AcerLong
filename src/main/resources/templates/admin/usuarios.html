@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::main})}">
+<head><title>Usuarios · AcerLong VWS</title></head>
+<body>
+<main>
+    <h1 class="page">Usuarios y roles</h1>
+    <div class="row g-3">
+        <div class="col-lg-4"><div class="card"><div class="card-header">Nuevo usuario</div><div class="card-body">
+            <form th:action="@{/admin/usuarios}" th:object="${usuario}" method="post" novalidate>
+                <div class="alert alert-danger py-1 small" th:if="${#fields.hasGlobalErrors()}" th:each="e : ${#fields.globalErrors()}" th:text="${e}">e</div>
+                <div class="mb-2"><label class="form-label small">Usuario</label>
+                    <input class="form-control" th:field="*{username}" th:classappend="${#fields.hasErrors('username')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:errors="*{username}">e</div></div>
+                <div class="mb-2"><label class="form-label small">Nombres</label>
+                    <input class="form-control" th:field="*{nombres}" th:classappend="${#fields.hasErrors('nombres')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:errors="*{nombres}">e</div></div>
+                <div class="mb-2"><label class="form-label small">Rol</label>
+                    <select class="form-select" th:field="*{rol}" th:classappend="${#fields.hasErrors('rol')} ? 'is-invalid'">
+                        <option th:each="r : ${roles}" th:value="${r}" th:text="${r.descripcion}">r</option>
+                    </select></div>
+                <div class="mb-3"><label class="form-label small">Contraseña (mín. 6)</label>
+                    <input class="form-control" type="password" name="password" required minlength="6"></div>
+                <button class="btn btn-primary" type="submit">Crear usuario</button>
+            </form>
+        </div></div></div>
+        <div class="col-lg-8"><div class="card"><div class="card-body p-0">
+            <table class="table table-sm mb-0">
+                <thead><tr><th>Usuario</th><th>Nombres</th><th>Rol</th><th>Estado</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="u : ${usuarios}">
+                    <td class="codigo" th:text="${u.username}">u</td><td th:text="${u.nombres}">n</td><td th:text="${u.rol.descripcion}">r</td>
+                    <td><span class="estado" th:classappend="${u.activo} ? 'e-ok' : 'e-gris'" th:text="${u.activo} ? 'Activo' : 'Inactivo'">A</span></td>
+                    <td><form th:action="@{/admin/usuarios/{id}/estado(id=${u.id})}" method="post" class="m-0">
+                        <button class="btn btn-sm btn-link p-0" type="submit" th:text="${u.activo} ? 'Desactivar' : 'Activar'">x</button></form></td>
+                </tr>
+                </tbody>
+            </table>
+        </div></div></div>
+    </div>
+</main>
+</body>
+</html>

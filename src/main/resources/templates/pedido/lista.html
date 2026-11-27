@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::main})}">
+<head><title>Pedidos · AcerLong VWS</title></head>
+<body>
+<main>
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <h1 class="page m-0">Pedidos de clientes</h1>
+        <div class="d-flex gap-2">
+            <a class="btn btn-outline-primary" th:href="@{/pedidos/importar}"><i class="bi bi-upload"></i> Importar CSV</a>
+            <a class="btn btn-primary" th:href="@{/pedidos/nuevo}"><i class="bi bi-plus-lg"></i> Nuevo pedido</a>
+        </div>
+    </div>
+    <div class="card"><div class="card-body p-0 table-responsive">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>Pedido</th><th>Cliente</th><th>Entrega</th><th>Líneas</th><th class="text-end">Peso estimado kg</th><th>Estado</th><th>Avance</th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${pedidos}">
+                <td><a class="codigo" th:href="@{/pedidos/{id}(id=${p.id})}" th:text="${p.nroPedido}">PED</a></td>
+                <td th:text="${p.cliente.razonSocial}">cliente</td>
+                <td th:text="${#temporals.format(p.fechaEntrega, 'dd/MM/yyyy')}">f</td>
+                <td th:text="${#lists.size(p.detalles)}">0</td>
+                <td class="text-end" th:text="${#numbers.formatDecimal(p.pesoEstimadoKg, 1, 'COMMA', 0, 'POINT')}">0</td>
+                <td th:replace="~{pedido/estado :: estado(${p.estado})}">e</td>
+                <td th:replace="~{fragments/pasos :: mini(${p.avancePct}, ${p.siguientePaso})}">avance</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(pedidos)}"><td colspan="7" class="text-center text-muted py-4">No hay pedidos</td></tr>
+            </tbody>
+        </table>
+    </div></div>
+</main>
+</body>
+</html>

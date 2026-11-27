@@ -1,0 +1,144 @@
+:root {
+    --navy: #172c54;
+    --azul: #3354a3;
+    --azul-oscuro: #274486;
+    --amarillo: #fac525;
+    --fondo: #f3f6fa;
+    --borde: #dce4ef;
+    --bs-link-color: var(--azul);
+    --bs-link-color-rgb: 51, 84, 163;
+    --bs-link-hover-color-rgb: 39, 68, 134;
+}
+body { background: var(--fondo); font-size: 14px; }
+.app { display: flex; min-height: 100vh; }
+.sidebar { width: 230px; background: var(--navy); color: #cfd8e6; flex-shrink: 0; padding: 16px 0; }
+.sidebar .brand { padding: 0 18px 14px; border-bottom: 1px solid #ffffff20; }
+.sidebar .brand-name { color: #fff; font-weight: 700; font-size: 18px; }
+.sidebar .brand-sub { font-size: 11px; color: #afbdd3; }
+.sidebar .menu a { display: block; padding: 8px 14px; margin: 1px 4px; border-radius: 6px; color: #dce5f4; text-decoration: none; }
+.sidebar .menu a:hover { background: rgba(255, 255, 255, .07); color: #fff; }
+.sidebar .menu a.active { background: var(--azul); color: #fff; box-shadow: inset 3px 0 var(--amarillo); font-weight: 600; }
+.sidebar .menu a i { width: 20px; display: inline-block; }
+.sidebar .menu-title { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: #afbdd3; padding: 12px 18px 4px; }
+.main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.topbar { min-height: 54px; background: #fff; border-bottom: 1px solid var(--borde); display: flex; align-items: center;
+    justify-content: space-between; padding: 0 20px; }
+.topbar-title { color: var(--navy); font-size: 13px; font-weight: 600; }
+.topbar-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+.topbar .user { font-size: 13px; color: #3b4a5c; }
+.content { padding: 20px; }
+h1.page { font-size: 22px; font-weight: 700; color: var(--navy); margin-bottom: 16px; }
+.card { --bs-card-border-color: var(--borde); --bs-card-border-radius: 10px; box-shadow: 0 2px 5px #172c5408; }
+.card-header { background: #fff; font-weight: 650; color: var(--navy); }
+.btn-primary {
+    --bs-btn-bg: var(--azul);
+    --bs-btn-border-color: var(--azul);
+    --bs-btn-hover-bg: var(--azul-oscuro);
+    --bs-btn-hover-border-color: var(--azul-oscuro);
+    --bs-btn-active-bg: var(--navy);
+    --bs-btn-active-border-color: var(--navy);
+    --bs-btn-disabled-bg: var(--azul);
+    --bs-btn-disabled-border-color: var(--azul);
+    --bs-btn-focus-shadow-rgb: 51, 84, 163;
+}
+.btn-outline-primary {
+    --bs-btn-color: var(--azul);
+    --bs-btn-border-color: var(--azul);
+    --bs-btn-hover-bg: var(--azul);
+    --bs-btn-hover-border-color: var(--azul);
+    --bs-btn-active-bg: var(--azul-oscuro);
+    --bs-btn-active-border-color: var(--azul-oscuro);
+    --bs-btn-disabled-color: var(--azul);
+    --bs-btn-disabled-border-color: var(--azul);
+    --bs-btn-focus-shadow-rgb: 51, 84, 163;
+}
+.form-label { color: var(--navy); font-weight: 600; }
+.form-control:focus, .form-select:focus { border-color: #7892ce; box-shadow: 0 0 0 .2rem #3354a326; }
+.sidebar a:focus-visible { outline: 2px solid var(--amarillo); outline-offset: -2px; }
+.table thead th { background: #edf2fa; color: var(--navy); font-weight: 650; font-size: 12px; white-space: nowrap; }
+.table td { vertical-align: middle; }
+.kpi .valor { font-size: 26px; font-weight: 700; color: var(--navy); }
+.kpi .etiqueta { font-size: 12px; color: #5b6b7f; }
+.estado { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 10px; }
+.e-ok { background: #e3f4e4; color: #2e7d32; }
+.e-warn { background: #fff3cd; color: #8a6100; }
+.e-bad { background: #fde2e1; color: #b3261e; }
+.e-info { background: #e3edfb; color: #1f4e8c; }
+.e-gris { background: #eceff3; color: #5b6b7f; }
+.codigo { font-family: Consolas, monospace; font-weight: 600; }
+.tarea-actual { border: 1px solid var(--borde); border-inline-start: 4px solid var(--azul); }
+.ubic-grande { font-size: 28px; font-weight: 800; color: var(--navy); font-family: Consolas, monospace; }
+.btn-xl { padding: 14px; font-size: 16px; font-weight: 700; }
+.login-bg {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: 24px 16px;
+    background: linear-gradient(135deg, #122346b8, #172c5452), url("../img/planta-aceros-arequipa.jpg") center / cover no-repeat, var(--navy);
+}
+.login-card { width: min(100%, 390px); overflow: hidden; box-shadow: 0 16px 55px #0a16376b; border: 0; }
+.login-brand { background: var(--navy); border-bottom: 3px solid var(--amarillo); padding: 16px 24px; }
+.login-brand img { display: block; max-width: 100%; height: auto; }
+.login-title { color: var(--navy); font-size: 24px; font-weight: 750; margin: 0 0 4px; }
+.guia { width: min(420px, calc(100% - 24px)); max-height: calc(100dvh - 24px); margin: auto 16px 16px auto;
+    padding: 0; border: 1px solid var(--borde); border-top: 4px solid var(--amarillo); border-radius: 12px;
+    background: #fff; color: var(--navy); box-shadow: 0 12px 40px #172c5433; }
+.guia::backdrop { background: #172c543f; }
+.guia-header, .guia-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; }
+.guia-header { background: #edf2fa; }
+.guia-body { padding: 18px; }
+.guia-body p { color: #465974; margin-bottom: 10px; }
+.guia-progreso { color: var(--azul-oscuro); font-size: 12px; font-weight: 650; }
+.guia-footer { border-top: 1px solid var(--borde); }
+@media (max-width: 768px) {
+    .app { flex-direction: column; }
+    .sidebar { width: 100%; padding: 8px 0; }
+    .sidebar .brand { padding: 0 12px 6px; }
+    .sidebar .menu { display: flex; overflow-x: auto; white-space: nowrap; }
+    .sidebar .menu-title { display: none; }
+    .sidebar .menu a { padding: 8px 12px; }
+    .content { padding: 12px; }
+}
+@media print {
+    .sidebar, .topbar, .tareas-bar, .guia, .no-print { display: none !important; }
+    .content { padding: 0; }
+    body { background: #fff; }
+}
+
+/* ===== Menu y barra superior fijos (no se desplazan con el contenido) ===== */
+.sidebar { position: sticky; top: 0; height: 100vh; overflow-y: auto; z-index: 1030; align-self: flex-start; }
+.sidebar::-webkit-scrollbar { width: 6px; }
+.sidebar::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .2); border-radius: 3px; }
+.topbar { position: sticky; top: 0; z-index: 1020; }
+.tareas-bar { position: sticky; top: 54px; z-index: 1019; background: #fff8e6; border-bottom: 1px solid #f0dca4;
+    padding: 6px 20px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; }
+.tareas-titulo { color: #8a6100; font-weight: 600; margin-right: 4px; }
+.tarea-chip { background: #fff; border: 1px solid #e9cc72; color: #5c4300; border-radius: 14px; padding: 2px 10px;
+    text-decoration: none; }
+.tarea-chip:hover { background: #ffecb3; color: #3d2c00; }
+.tarea-chip.urgente { border-color: #e8a3a0; color: #b3261e; }
+.tarea-ok { color: #2e7d32; font-weight: 600; }
+.menu-badge { float: right; background: var(--amarillo); color: var(--navy); font-size: 10px; font-weight: 700;
+    border-radius: 9px; padding: 1px 7px; margin-top: 2px; }
+.sidebar .menu a.active .menu-badge { background: #fff; color: var(--azul-oscuro); }
+
+/* ===== Barra de pasos del flujo ===== */
+.pasos { display: flex; justify-content: space-between; position: relative; }
+.pasos::before { content: ""; position: absolute; top: 15px; left: 8%; right: 8%; height: 2px; background: #d8dee6; }
+.paso { flex: 1; text-align: center; position: relative; }
+.paso-circulo { width: 32px; height: 32px; border-radius: 50%; margin: 0 auto; background: #fff; border: 2px solid #c3ccd8;
+    color: #7d8a9a; display: flex; align-items: center; justify-content: center; font-weight: 700; position: relative; }
+.paso.hecho .paso-circulo { background: #2e7d32; border-color: #2e7d32; color: #fff; }
+.paso-nombre { font-size: 12px; margin-top: 4px; color: #5b6b7f; }
+.paso.hecho .paso-nombre { color: #2e7d32; font-weight: 600; }
+
+@media (max-width: 768px) {
+    .sidebar { position: sticky; top: 0; height: auto; overflow-y: visible; }
+    .topbar { position: static; flex-wrap: wrap; gap: 6px 12px; padding: 8px 12px; }
+    .topbar-actions { flex-wrap: wrap; gap: 6px; }
+    .guia { margin-right: 12px; margin-bottom: 12px; }
+    .tareas-bar { position: static; padding: 6px 12px; }
+    .menu-badge { float: none; margin-left: 4px; }
+    .paso-nombre { font-size: 10px; }
+}

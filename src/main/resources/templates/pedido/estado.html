@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<table><tr>
+<td th:fragment="estado(e)">
+    <span class="estado" th:classappend="${e.name() == 'DESPACHADO'} ? 'e-gris' : (${e.name() == 'LISTO'} ? 'e-ok' : (${e.name() == 'EN_PICKING'} ? 'e-warn' : 'e-info'))"
+          th:text="${e}">E</span>
+</td>
+</tr></table>
+</body>
+</html>

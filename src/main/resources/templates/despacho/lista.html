@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::main})}">
+<head><title>Despachos · AcerLong VWS</title></head>
+<body>
+<main>
+    <h1 class="page">Despachos</h1>
+    <div class="card mb-3"><div class="card-header">Pedidos listos para despachar</div><div class="card-body p-0 table-responsive">
+        <table class="table mb-0">
+            <thead><tr><th>Pedido</th><th>Cliente</th><th>Entrega</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${listos}">
+                <td class="codigo" th:text="${p.nroPedido}">PED</td>
+                <td th:text="${p.cliente.razonSocial}">c</td>
+                <td th:text="${#temporals.format(p.fechaEntrega, 'dd/MM/yyyy')}">f</td>
+                <td class="text-end"><a class="btn btn-sm btn-primary" th:href="@{/despachos/nuevo(pedidoId=${p.id})}">Despachar</a></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(listos)}"><td colspan="4" class="text-center text-muted py-3">No hay pedidos con picking completado</td></tr>
+            </tbody>
+        </table>
+    </div></div>
+    <div class="card"><div class="card-header">Guías de remisión emitidas</div><div class="card-body p-0 table-responsive">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>Guía</th><th>Fecha</th><th>Pedido</th><th>Cliente</th><th>Placa</th><th class="text-end">Peso kg</th><th class="text-end">Dif. balanza</th></tr></thead>
+            <tbody>
+            <tr th:each="d : ${despachos}">
+                <td><a class="codigo" th:href="@{/despachos/{id}/guia(id=${d.id})}" th:text="${d.guia}">G</a></td>
+                <td th:text="${#temporals.format(d.fechaTraslado, 'dd/MM/yyyy HH:mm')}">f</td>
+                <td th:text="${d.pedido.nroPedido}">p</td>
+                <td th:text="${d.pedido.cliente.razonSocial}">c</td>
+                <td th:text="${d.placa}">placa</td>
+                <td class="text-end" th:text="${#numbers.formatDecimal(d.pesoTotalKg, 1, 'COMMA', 0, 'POINT')}">0</td>
+                <td class="text-end" th:text="${d.diferenciaBalanzaPct != null} ? ${d.diferenciaBalanzaPct + ' %'} : '—'">0</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(despachos)}"><td colspan="7" class="text-center text-muted py-3">Sin despachos</td></tr>
+            </tbody>
+        </table>
+    </div></div>
+</main>
+</body>
+</html>

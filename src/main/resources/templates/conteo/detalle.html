@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::main})}">
+<head><title>Conteo · AcerLong VWS</title></head>
+<body>
+<main>
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <h1 class="page m-0">Conteo <span class="codigo" th:text="${c.numero}">CC</span> <span class="estado e-info ms-2" th:text="${c.estado}">E</span></h1>
+        <div class="d-flex gap-2">
+            <form th:if="${c.estado.name() != 'CERRADO'}" th:action="@{/conteos/{id}/cerrar(id=${c.id})}" method="post" class="m-0">
+                <button class="btn btn-success" type="submit">Cerrar conteo</button>
+            </form>
+            <a class="btn btn-outline-secondary" th:href="@{/conteos}">Volver</a>
+        </div>
+    </div>
+    <div class="row g-3 mb-3">
+        <div class="col-6 col-md-3"><div class="card kpi"><div class="card-body"><div class="etiqueta">Ubicaciones</div><div class="valor" th:text="${#lists.size(c.detalles)}">0</div></div></div></div>
+        <div class="col-6 col-md-3"><div class="card kpi"><div class="card-body"><div class="etiqueta">Contadas</div><div class="valor" th:text="${c.contados}">0</div></div></div></div>
+        <div class="col-6 col-md-3"><div class="card kpi"><div class="card-body"><div class="etiqueta">Con diferencia</div><div class="valor" th:text="${c.conDiferencia}">0</div></div></div></div>
+        <div class="col-6 col-md-3"><div class="card kpi"><div class="card-body"><div class="etiqueta">Exactitud</div>
+            <div class="valor" th:text="${c.contados gt 0} ? ${#numbers.formatDecimal(c.exactitudPct, 1, 1) + ' %'} : '—'">0</div></div></div></div>
+    </div>
+    <div class="card"><div class="card-body p-0 table-responsive">
+        <table class="table mb-0">
+            <thead><tr><th>Ubicación</th><th>Lote</th><th>Producto</th><th class="text-end">Sistema</th><th style="width:190px">Físico</th><th class="text-end">Dif.</th><th>Estado</th><th>Acción</th></tr></thead>
+            <tbody>
+            <tr th:each="d : ${c.detalles}">
+                <td class="codigo" th:text="${d.stock.ubicacion.codigo}">U</td>
+                <td class="codigo" th:text="${d.stock.lote.codigoLote}">L</td>
+                <td th:text="${d.stock.lote.producto.sku}">sku</td>
+                <td class="text-end" th:text="${d.cantidadSistema}">0</td>
+                <td>
+                    <form th:if="${c.estado.name() != 'CERRADO' and d.estado.name() != 'AJUSTADO'}"
+                          th:action="@{/conteos/{id}/lineas/{did}(id=${c.id},did=${d.id})}" method="post" class="d-flex gap-1 m-0">
+                        <input class="form-control form-control-sm" type="number" min="0" name="cantidadFisica" th:value="${d.cantidadFisica}" required>
+                        <button class="btn btn-sm btn-outline-primary" type="submit">OK</button>
+                    </form>
+                    <span th:if="${c.estado.name() == 'CERRADO' or d.estado.name() == 'AJUSTADO'}" th:text="${d.cantidadFisica}">0</span>
+                </td>
+                <td class="text-end" th:classappend="${d.diferencia lt 0} ? 'text-danger' : (${d.diferencia gt 0} ? 'text-success')" th:text="${d.diferencia}">0</td>
+                <td><span class="estado" th:classappend="${d.estado.name() == 'OK' or d.estado.name() == 'AJUSTADO'} ? 'e-ok' : (${d.estado.name() == 'DIFERENCIA'} ? 'e-warn' : (${d.estado.name() == 'RECHAZADO'} ? 'e-bad' : 'e-gris'))" th:text="${d.estado}">E</span></td>
+                <td>
+                    <div class="d-flex gap-1" th:if="${d.estado.name() == 'DIFERENCIA'}" sec:authorize="hasAnyRole('JEFE','ADMIN')">
+                        <form th:action="@{/conteos/{id}/lineas/{did}/aprobar(id=${c.id},did=${d.id})}" method="post" class="m-0">
+                            <button class="btn btn-sm btn-primary" type="submit">Aprobar ajuste</button></form>
+                        <form th:action="@{/conteos/{id}/lineas/{did}/rechazar(id=${c.id},did=${d.id})}" method="post" class="m-0">
+                            <button class="btn btn-sm btn-outline-secondary" type="submit">Recontar</button></form>
+                    </div>
+                    <span class="small text-muted" th:if="${d.aprobadoPor != null}" th:text="'Revisó: ' + ${d.aprobadoPor}">a</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div></div>
+    <p class="small text-muted mt-2">Los ajustes solo se registran en el kárdex cuando el jefe de almacén los aprueba.</p>
+</main>
+</body>
+</html>

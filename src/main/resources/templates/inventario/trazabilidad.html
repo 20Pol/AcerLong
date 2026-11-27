@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::main})}">
+<head><title>Trazabilidad · AcerLong VWS</title></head>
+<body>
+<main>
+    <h1 class="page">Trazabilidad por lote</h1>
+    <div class="card mb-3" style="max-width: 640px"><div class="card-body">
+        <form th:action="@{/inventario/trazabilidad}" method="get" class="row g-2 align-items-end">
+            <div class="col">
+                <label class="form-label" for="lote">Código de lote / colada</label>
+                <input class="form-control text-uppercase codigo" id="lote" name="lote" required th:value="${loteBuscado}">
+            </div>
+            <div class="col-auto"><button class="btn btn-outline-primary" type="button" data-qr-target="lote" data-qr-submit="true"><i class="bi bi-qr-code-scan"></i></button></div>
+            <div class="col-auto"><button class="btn btn-primary" type="submit">Rastrear</button></div>
+        </form>
+    </div></div>
+
+    <div th:if="${lote != null}">
+        <div class="row g-3 mb-3">
+            <div class="col-md-4"><div class="card h-100"><div class="card-header">1. Origen</div><div class="card-body small">
+                <div class="codigo fs-5" th:text="${lote.codigoLote}">L</div>
+                <div th:text="${lote.producto.descripcion}">p</div>
+                <div>Producción: <span th:text="${#temporals.format(lote.fechaProduccion, 'dd/MM/yyyy')}">f</span></div>
+                <div>Recepción: <a th:href="@{/recepciones/{id}(id=${lote.recepcion.id})}" th:text="${lote.recepcion.numero}">REC</a></div>
+                <div>Guía de planta: <span th:text="${lote.recepcion.guia}">g</span></div>
+                <div>Camión: <span th:text="${lote.recepcion.placa}">p</span> · <span th:text="${lote.recepcion.transportista.razonSocial}">t</span></div>
+                <div>Llegada: <span th:text="${#temporals.format(lote.recepcion.fechaArribo, 'dd/MM/yyyy HH:mm')}">f</span></div>
+            </div></div></div>
+            <div class="col-md-4"><div class="card h-100"><div class="card-header">2. Ubicación actual</div><div class="card-body small">
+                <div th:each="s : ${ubicacionesActuales}"><span class="codigo" th:text="${s.ubicacion.codigo}">U</span>:
+                    <span th:text="${s.cantidad}">0</span> <span th:text="${lote.producto.unidad}">PQT</span></div>
+                <div th:if="${#lists.isEmpty(ubicacionesActuales)}" class="text-muted">Sin stock en almacén</div>
+                <div class="mt-2">Estado del lote: <b th:text="${lote.estado}">E</b></div>
+            </div></div></div>
+            <div class="col-md-4"><div class="card h-100"><div class="card-header">3. Clientes / despachos</div><div class="card-body small">
+                <div th:each="d : ${despachos}" class="mb-1">
+                    <a class="codigo" th:href="@{/despachos/{id}/guia(id=${d.id})}" th:text="${d.guia}">G</a> ·
+                    <span th:text="${d.pedido.cliente.razonSocial}">c</span> ·
+                    <span th:text="${#temporals.format(d.fechaTraslado, 'dd/MM/yyyy')}">f</span>
+                </div>
+                <div th:if="${#lists.isEmpty(despachos)}" class="text-muted">Aún no se ha despachado</div>
+            </div></div></div>
+        </div>
+        <div class="card"><div class="card-header">Movimientos del lote</div><div class="card-body p-0 table-responsive">
+            <table class="table table-sm mb-0">
+                <thead><tr><th>Fecha</th><th>Tipo</th><th>Documento</th><th>Ubicación</th><th class="text-end">Cant.</th><th class="text-end">Peso kg</th><th>Usuario</th><th>Detalle</th></tr></thead>
+                <tbody>
+                <tr th:each="m : ${movimientos}">
+                    <td th:text="${#temporals.format(m.fecha, 'dd/MM/yyyy HH:mm')}">f</td>
+                    <td th:text="${m.tipo}">T</td>
+                    <td th:text="${m.documentoRef}">d</td>
+                    <td class="codigo" th:text="${m.ubicacion != null} ? ${m.ubicacion.codigo} : ''">u</td>
+                    <td class="text-end" th:text="${m.cantidad}">0</td>
+                    <td class="text-end" th:text="${m.pesoKg}">0</td>
+                    <td th:text="${m.usuario}">u</td>
+                    <td class="small" th:text="${m.detalle}">d</td>
+                </tr>
+                </tbody>
+            </table>
+        </div></div>
+    </div>
+    <th:block th:replace="~{fragments/qr :: lector}"></th:block>
+</main>
+</body>
+</html>

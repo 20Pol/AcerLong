@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::main})}">
+<head><title>Importar pedidos · AcerLong VWS</title></head>
+<body>
+<main>
+    <h1 class="page">Importar pedidos desde CSV (ERP)</h1>
+    <div class="card" style="max-width: 760px"><div class="card-body">
+        <p class="small">Formato esperado (primera fila de cabecera; separador <code>;</code> o <code>,</code>):</p>
+        <pre class="bg-light p-2 small">nro_pedido;ruc_cliente;sku;cantidad;fecha_entrega
+PED-459001;20455667781;BC-12-9;4;2026-11-25
+PED-459001;20455667781;BC-38-9;2;2026-11-25
+PED-459002;20411223344;AR-16;6;2026-11-26</pre>
+        <form th:action="@{/pedidos/importar}" method="post" enctype="multipart/form-data" class="d-flex gap-2">
+            <input class="form-control" type="file" name="archivo" accept=".csv,text/csv" required>
+            <button class="btn btn-primary" type="submit">Importar</button>
+        </form>
+        <ul class="small mt-3 text-danger" th:if="${detalles != null and !#lists.isEmpty(detalles)}">
+            <li th:each="d : ${detalles}" th:text="${d}">error</li>
+        </ul>
+        <a class="btn btn-outline-secondary btn-sm mt-2" th:href="@{/pedidos}">Volver a pedidos</a>
+    </div></div>
+</main>
+</body>
+</html>

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::main})}">
+<head><title>Nuevo pedido · AcerLong VWS</title></head>
+<body>
+<main>
+    <h1 class="page">Nuevo pedido</h1>
+    <div class="card" style="max-width: 640px"><div class="card-body">
+        <form th:action="@{/pedidos/nuevo}" th:object="${form}" method="post" novalidate>
+            <div class="mb-3">
+                <label class="form-label">N.° de pedido (ERP / comercial)</label>
+                <input class="form-control text-uppercase" th:field="*{nroPedido}" placeholder="PED-458900" th:classappend="${#fields.hasErrors('nroPedido')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:errors="*{nroPedido}">e</div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Cliente</label>
+                <select class="form-select" th:field="*{clienteId}" th:classappend="${#fields.hasErrors('clienteId')} ? 'is-invalid'">
+                    <option value="">Seleccione…</option>
+                    <option th:each="c : ${clientes}" th:value="${c.id}" th:text="${c.razonSocial + ' (' + c.ruc + ')'}">c</option>
+                </select>
+                <div class="invalid-feedback" th:errors="*{clienteId}">e</div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Fecha de entrega</label>
+                <input class="form-control" type="date" th:field="*{fechaEntrega}" th:classappend="${#fields.hasErrors('fechaEntrega')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:errors="*{fechaEntrega}">e</div>
+            </div>
+            <button class="btn btn-primary" type="submit">Crear pedido</button>
+            <a class="btn btn-outline-secondary" th:href="@{/pedidos}">Cancelar</a>
+        </form>
+    </div></div>
+</main>
+</body>
+</html>

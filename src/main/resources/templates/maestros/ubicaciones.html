@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::main})}">
+<head><title>Ubicaciones · AcerLong VWS</title></head>
+<body>
+<main>
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <h1 class="page m-0">Ubicaciones (racks y posiciones)</h1>
+        <form th:action="@{/maestros/ubicaciones}" method="get" class="d-flex gap-2">
+            <select class="form-select" name="zonaId" onchange="this.form.submit()">
+                <option th:each="z : ${zonas}" th:value="${z.id}" th:text="${z.codigo + ' ' + z.nombre}" th:selected="${zonaSel != null and z.id == zonaSel.id}">z</option>
+            </select>
+            <a class="btn btn-outline-primary text-nowrap" th:if="${zonaSel != null}" th:href="@{/maestros/ubicaciones/etiquetas(zonaId=${zonaSel.id})}" target="_blank"><i class="bi bi-printer"></i> Etiquetas QR</a>
+        </form>
+    </div>
+    <div class="card mb-3" th:if="${zonaSel != null}"><div class="card-header">Generar ubicaciones en <span th:text="${zonaSel.codigo}">Z</span></div><div class="card-body">
+        <form th:action="@{/maestros/ubicaciones/generar}" method="post" class="row g-2 align-items-end">
+            <input type="hidden" name="zonaId" th:value="${zonaSel.id}">
+            <div class="col-md-2"><label class="form-label small">Racks</label><input class="form-control" type="number" name="racks" value="2" min="1" required></div>
+            <div class="col-md-2"><label class="form-label small">Niveles</label><input class="form-control" type="number" name="niveles" value="3" min="1" required></div>
+            <div class="col-md-2"><label class="form-label small">Posiciones</label><input class="form-control" type="number" name="posiciones" value="3" min="1" required></div>
+            <div class="col-md-2"><label class="form-label small">Capacidad kg</label><input class="form-control" type="number" name="capacidadKg" value="40000" min="1" required></div>
+            <div class="col-md-2"><label class="form-label small">Distancia base (m)</label><input class="form-control" type="number" name="distanciaBaseM" value="30" min="0"></div>
+            <div class="col-md-2"><button class="btn btn-primary w-100" type="submit">Generar</button></div>
+        </form>
+        <p class="small text-muted mb-0 mt-2">Código: zona-Rack-Nivel-Posición (ej. A-R03-N2-P05). Las existentes no se duplican.</p>
+    </div></div>
+    <div class="card"><div class="card-body p-0 table-responsive">
+        <table class="table table-sm table-hover mb-0">
+            <thead><tr><th>Ubicación</th><th style="width:220px">Ocupación</th><th class="text-end">Ocupado kg</th><th class="text-end">Capacidad kg</th><th class="text-end">Dist. despacho</th><th>Estado</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="u : ${ubicaciones}">
+                <td class="codigo" th:text="${u.codigo}">U</td>
+                <td><div class="progress" style="height:10px"><div class="progress-bar" th:classappend="${u.ocupacionPct gt 85} ? 'bg-danger'" th:style="'width:' + ${u.ocupacionPct} + '%'"></div></div></td>
+                <td class="text-end" th:text="${#numbers.formatDecimal(u.ocupadoKg, 1, 'COMMA', 0, 'POINT')}">0</td>
+                <td class="text-end" th:text="${#numbers.formatDecimal(u.capacidadKg, 1, 'COMMA', 0, 'POINT')}">0</td>
+                <td class="text-end" th:text="${u.distanciaDespachoM} + ' m'">0</td>
+                <td><span class="estado" th:classappend="${u.estado.name() == 'LIBRE'} ? 'e-ok' : (${u.estado.name() == 'BLOQUEADA'} ? 'e-bad' : (${u.estado.name() == 'LLENA'} ? 'e-warn' : 'e-info'))" th:text="${u.estado}">E</span></td>
+                <td>
+                    <form th:action="@{/maestros/ubicaciones/{id}/bloqueo(id=${u.id})}" method="post" class="m-0">
+                        <button class="btn btn-sm btn-link p-0" type="submit" th:text="${u.bloqueada} ? 'Desbloquear' : 'Bloquear'">Bloquear</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(ubicaciones)}"><td colspan="7" class="text-center text-muted py-3">Sin ubicaciones en la zona</td></tr>
+            </tbody>
+        </table>
+    </div></div>
+</main>
+</body>
+</html>

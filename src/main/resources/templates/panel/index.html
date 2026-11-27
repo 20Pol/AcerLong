@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::main})}">
+<head><title>Panel · AcerLong VWS</title></head>
+<body>
+<main>
+    <h1 class="page">Panel de control – CD Arequipa</h1>
+    <div class="row g-3 mb-3">
+        <div class="col-6 col-lg-3"><div class="card kpi h-100"><div class="card-body">
+            <div class="etiqueta">Stock total</div>
+            <div class="valor"><span th:text="${#numbers.formatDecimal(stockTn, 1, 'COMMA', 1, 'POINT')}">0</span> t</div>
+        </div></div></div>
+        <div class="col-6 col-lg-3"><div class="card kpi h-100"><div class="card-body">
+            <div class="etiqueta">Ocupación del almacén</div>
+            <div class="valor"><span th:text="${ocupacion}">0</span> %</div>
+            <div class="progress mt-1" style="height:8px"><div class="progress-bar" th:style="'width:' + ${ocupacion} + '%'"></div></div>
+        </div></div></div>
+        <div class="col-6 col-lg-3"><div class="card kpi h-100"><div class="card-body">
+            <div class="etiqueta">Despachos del día</div>
+            <div class="valor"><span th:text="${#lists.size(despachosHoy)}">0</span> / <span th:text="${pedidosHoy}">0</span></div>
+            <div class="small text-muted"><span th:text="${enPicking}">0</span> pedido(s) en picking</div>
+        </div></div></div>
+        <div class="col-6 col-lg-3"><div class="card kpi h-100"><div class="card-body">
+            <div class="etiqueta">Exactitud de inventario</div>
+            <div class="valor" th:if="${exactitud != null}"><span th:text="${#numbers.formatDecimal(exactitud, 1, 1)}">0</span> %</div>
+            <div class="valor text-muted" th:if="${exactitud == null}">—</div>
+            <div class="small text-muted">Meta ≥ 98 % (conteos cerrados)</div>
+        </div></div></div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header">Ocupación por zona</div>
+                <div class="card-body">
+                    <div th:each="z : ${zonas}" class="d-flex align-items-center gap-2 mb-2">
+                        <div style="width:150px" class="small"><b th:text="${z.zona.codigo}">Z</b> <span th:text="${z.zona.nombre}">nombre</span></div>
+                        <div class="progress flex-grow-1" style="height:14px">
+                            <div class="progress-bar" th:classappend="${z.pct gt 85} ? 'bg-danger'" th:style="'width:' + ${z.pct} + '%'"></div>
+                        </div>
+                        <div style="width:45px" class="text-end small" th:text="${z.pct} + ' %'">0 %</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header">Stock crítico</div>
+                <div class="card-body p-0">
+                    <table class="table table-sm mb-0">
+                        <thead><tr><th>Producto</th><th class="text-end">Stock (t)</th><th class="text-end">Mínimo (t)</th><th></th></tr></thead>
+                        <tbody>
+                        <tr th:each="c : ${criticos}">
+                            <td th:text="${c.producto.descripcion}">producto</td>
+                            <td class="text-end" th:text="${c.stockTn}">0</td>
+                            <td class="text-end" th:text="${c.producto.stockMinimoTn}">0</td>
+                            <td><span class="estado" th:classappend="${c.nivel == 'Crítico'} ? 'e-bad' : 'e-warn'" th:text="${c.nivel}">nivel</span></td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(criticos)}"><td colspan="4" class="text-muted text-center py-3">Sin productos bajo el mínimo</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header">Toneladas despachadas – últimos 7 días</div>
+                <div class="card-body"><canvas id="graficoDespachos" height="140"></canvas></div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header">Despachos de hoy</div>
+                <div class="card-body p-0">
+                    <table class="table table-sm mb-0">
+                        <thead><tr><th>Guía</th><th>Cliente</th><th>Hora</th><th class="text-end">Peso kg</th></tr></thead>
+                        <tbody>
+                        <tr th:each="d : ${despachosHoy}">
+                            <td><a class="codigo" th:href="@{/despachos/{id}/guia(id=${d.id})}" th:text="${d.guia}">guia</a></td>
+                            <td th:text="${d.pedido.cliente.razonSocial}">cliente</td>
+                            <td th:text="${#temporals.format(d.fechaTraslado, 'HH:mm')}">hora</td>
+                            <td class="text-end" th:text="${#numbers.formatDecimal(d.pesoTotalKg, 1, 'COMMA', 0, 'POINT')}">0</td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(despachosHoy)}"><td colspan="4" class="text-muted text-center py-3">Aún no hay despachos hoy</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <script th:inline="javascript">
+        const etiquetas = /*[[${serieLabels}]]*/ [];
+        const valores = /*[[${serieValores}]]*/ [];
+        new Chart(document.getElementById('graficoDespachos'), {
+            type: 'bar',
+            data: {labels: etiquetas, datasets: [{label: 'Toneladas', data: valores, backgroundColor: '#2e75b6'}]},
+            options: {plugins: {legend: {display: false}}, scales: {y: {beginAtZero: true}}}
+        });
+    </script>
+</main>
+</body>
+</html>

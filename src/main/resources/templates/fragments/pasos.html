@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Barra de progreso de un flujo: pasos (List<Paso>), siguiente (texto) y pct (0-100) -->
+<div th:fragment="barra(pasos, siguiente, pct)" class="card mb-3 flujo">
+    <div class="card-body">
+        <div class="pasos">
+            <div class="paso" th:each="p, it : ${pasos}" th:classappend="${p.hecho} ? 'hecho'">
+                <div class="paso-circulo">
+                    <i th:if="${p.hecho}" class="bi bi-check-lg"></i>
+                    <span th:unless="${p.hecho}" th:text="${it.count}">1</span>
+                </div>
+                <div class="paso-nombre" th:text="${p.nombre}">Paso</div>
+            </div>
+        </div>
+        <div class="progress mt-3" style="height: 8px">
+            <div class="progress-bar bg-success" th:style="'width:' + ${pct} + '%'"></div>
+        </div>
+        <div class="mt-2 small">
+            <span th:if="${siguiente != null}"><i class="bi bi-arrow-right-circle text-danger"></i>
+                <b>Siguiente paso:</b> <span th:text="${siguiente}">...</span></span>
+            <span th:if="${siguiente == null}" class="text-success"><i class="bi bi-check-circle-fill"></i> Flujo completado</span>
+            <span class="text-muted float-end" th:text="${pct} + ' % completado'">0 %</span>
+        </div>
+    </div>
+</div>
+<!-- Mini barra para listados -->
+<td th:fragment="mini(pct, siguiente)" style="min-width:150px">
+    <div class="progress" style="height:6px" th:title="${siguiente}">
+        <div class="progress-bar" th:classappend="${pct == 100} ? 'bg-success'" th:style="'width:' + ${pct} + '%'"></div>
+    </div>
+    <div class="small text-muted text-truncate" style="max-width:220px" th:text="${siguiente != null} ? ${siguiente} : 'Completo'">sig</div>
+</td>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Lector QR reutilizable. Uso: th:replace="~{fragments/qr :: lector}" una vez por pagina
+     y botones con data-qr-target="idDelInput" (opcional data-qr-submit="true"). -->
+<th:block th:fragment="lector">
+    <div class="modal fade" id="qrModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-qr-code-scan"></i> Escanear código QR</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="qrReader" style="width:100%"></div>
+                    <p class="small text-muted mt-2 mb-0">Apunte la cámara al código. En celulares la cámara requiere HTTPS
+                        (o localhost). Si no funciona, escriba el código manualmente.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <script th:src="@{/js/escaner-qr.js}"></script>
+</th:block>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::main})}">
+<head><title>Stock · AcerLong VWS</title></head>
+<body>
+<main>
+    <h1 class="page">Stock en tiempo real</h1>
+    <div class="card mb-3"><div class="card-body">
+        <form th:action="@{/inventario/stock}" method="get" class="row g-2 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label small">Producto</label>
+                <select class="form-select" name="productoId">
+                    <option value="">Todos</option>
+                    <option th:each="p : ${productos}" th:value="${p.id}" th:text="${p.etiqueta}" th:selected="${p.id == productoId}">p</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small">Zona</label>
+                <select class="form-select" name="zonaId">
+                    <option value="">Todas</option>
+                    <option th:each="z : ${zonas}" th:value="${z.id}" th:text="${z.codigo + ' ' + z.nombre}" th:selected="${z.id == zonaId}">z</option>
+                </select>
+            </div>
+            <div class="col-md-2"><button class="btn btn-primary w-100" type="submit">Filtrar</button></div>
+            <div class="col-md-2"><a class="btn btn-outline-primary w-100" th:href="@{/reportes/stock.csv}"><i class="bi bi-filetype-csv"></i> Excel</a></div>
+        </form>
+    </div></div>
+    <div class="card"><div class="card-header">
+        <span th:text="${#lists.size(stocks)}">0</span> registro(s) · total
+        <b th:text="${#numbers.formatDecimal(totalKg, 1, 'COMMA', 0, 'POINT')}">0</b> kg</div>
+        <div class="card-body p-0 table-responsive">
+            <table class="table table-sm table-hover mb-0">
+                <thead><tr><th>SKU</th><th>Producto</th><th>Lote</th><th>Producción</th><th>Ubicación</th>
+                    <th class="text-end">Cantidad</th><th class="text-end">Reservada</th><th class="text-end">Disponible</th><th class="text-end">Peso kg</th></tr></thead>
+                <tbody>
+                <tr th:each="s : ${stocks}">
+                    <td class="codigo" th:text="${s.lote.producto.sku}">sku</td>
+                    <td th:text="${s.lote.producto.descripcion}">p</td>
+                    <td><a class="codigo" th:href="@{/inventario/trazabilidad(lote=${s.lote.codigoLote})}" th:text="${s.lote.codigoLote}">lote</a></td>
+                    <td th:text="${#temporals.format(s.lote.fechaProduccion, 'dd/MM/yyyy')}">f</td>
+                    <td class="codigo" th:text="${s.ubicacion.codigo}">u</td>
+                    <td class="text-end" th:text="${s.cantidad}">0</td>
+                    <td class="text-end" th:text="${s.cantidadReservada}">0</td>
+                    <td class="text-end fw-bold" th:text="${s.disponible}">0</td>
+                    <td class="text-end" th:text="${#numbers.formatDecimal(s.pesoKg, 1, 'COMMA', 2, 'POINT')}">0</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(stocks)}"><td colspan="9" class="text-center text-muted py-4">Sin stock</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+</body>
+</html>

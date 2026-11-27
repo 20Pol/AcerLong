@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::main})}">
+<head><title>Productos · AcerLong VWS</title></head>
+<body>
+<main>
+    <h1 class="page">Productos</h1>
+    <div class="row g-3">
+        <div class="col-lg-4">
+            <div class="card"><div class="card-header" th:text="${producto.id == null} ? 'Nuevo producto' : 'Editar producto'">Nuevo</div><div class="card-body">
+                <form th:action="@{/maestros/productos}" th:object="${producto}" method="post" novalidate>
+                    <input type="hidden" th:field="*{id}">
+                    <div class="mb-2"><label class="form-label small">SKU</label>
+                        <input class="form-control text-uppercase" th:field="*{sku}" th:readonly="${producto.id != null}" th:classappend="${#fields.hasErrors('sku')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{sku}">e</div></div>
+                    <div class="mb-2"><label class="form-label small">Descripción</label>
+                        <input class="form-control" th:field="*{descripcion}" th:classappend="${#fields.hasErrors('descripcion')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{descripcion}">e</div></div>
+                    <div class="mb-2"><label class="form-label small">Familia</label>
+                        <select class="form-select" th:field="*{familia}" th:classappend="${#fields.hasErrors('familia')} ? 'is-invalid'">
+                            <option th:each="f : ${familias}" th:value="${f}" th:text="${f}">f</option>
+                        </select></div>
+                    <div class="row g-2 mb-2">
+                        <div class="col-6"><label class="form-label small">Peso por paquete (kg)</label>
+                            <input class="form-control" type="number" step="0.001" th:field="*{pesoNominalKg}" th:classappend="${#fields.hasErrors('pesoNominalKg')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{pesoNominalKg}">e</div></div>
+                        <div class="col-6"><label class="form-label small">Unidad</label>
+                            <select class="form-select" th:field="*{unidad}">
+                                <option value="PQT">PQT (paquete)</option><option value="RLL">RLL (rollo)</option><option value="CJA">CJA (caja)</option>
+                            </select></div>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6"><label class="form-label small">Stock mínimo (t)</label>
+                            <input class="form-control" type="number" step="0.001" th:field="*{stockMinimoTn}" th:classappend="${#fields.hasErrors('stockMinimoTn')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{stockMinimoTn}">e</div></div>
+                        <div class="col-6"><label class="form-label small">Clase ABC</label>
+                            <select class="form-select" th:field="*{claseAbc}"><option value="A">A</option><option value="B">B</option><option value="C">C</option></select></div>
+                    </div>
+                    <button class="btn btn-primary" type="submit">Guardar</button>
+                    <a class="btn btn-outline-secondary" th:if="${producto.id != null}" th:href="@{/maestros/productos}">Nuevo</a>
+                </form>
+            </div></div>
+        </div>
+        <div class="col-lg-8">
+            <div class="card"><div class="card-body p-0 table-responsive">
+                <table class="table table-sm table-hover mb-0">
+                    <thead><tr><th>SKU</th><th>Descripción</th><th>Familia</th><th class="text-end">kg/unidad</th><th>Unid.</th><th class="text-end">Mín. t</th><th>ABC</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="p : ${productos}">
+                        <td class="codigo" th:text="${p.sku}">sku</td>
+                        <td th:text="${p.descripcion}">d</td>
+                        <td th:text="${p.familia}">f</td>
+                        <td class="text-end" th:text="${p.pesoNominalKg}">0</td>
+                        <td th:text="${p.unidad}">u</td>
+                        <td class="text-end" th:text="${p.stockMinimoTn}">0</td>
+                        <td th:text="${p.claseAbc}">A</td>
+                        <td><a class="btn btn-sm btn-link p-0" th:href="@{/maestros/productos(id=${p.id})}"><i class="bi bi-pencil"></i></a></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div></div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

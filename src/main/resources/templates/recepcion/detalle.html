@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::main})}">
+<head><title>Recepción · AcerLong VWS</title></head>
+<body>
+<main>
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <h1 class="page m-0">Recepción <span class="codigo" th:text="${r.numero}">REC</span>
+            <span class="estado ms-2" th:classappend="${r.estado.name() == 'CONCILIADA'} ? 'e-ok' : (${r.estado.name() == 'OBSERVADA'} ? 'e-warn' : (${r.estado.name() == 'CERRADA'} ? 'e-gris' : 'e-info'))"
+                  th:text="${r.estado}">estado</span></h1>
+        <div class="d-flex gap-2">
+            <a class="btn btn-outline-primary" th:if="${!#lists.isEmpty(r.lotes)}" th:href="@{/recepciones/{id}/etiquetas(id=${r.id})}" target="_blank">
+                <i class="bi bi-printer"></i> Etiquetas QR</a>
+            <form th:if="${!r.cerrada}" th:action="@{/recepciones/{id}/cerrar(id=${r.id})}" method="post" class="m-0">
+                <button class="btn btn-success" type="submit"><i class="bi bi-check2-circle"></i> Cerrar recepción</button>
+            </form>
+            <a class="btn btn-outline-secondary" th:href="@{/recepciones}">Volver</a>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/pasos :: barra(${r.pasos}, ${r.siguientePaso}, ${r.avancePct})}"></div>
+    <div class="row g-3">
+        <div class="col-lg-4">
+            <div class="card h-100"><div class="card-header">1. Datos del arribo</div><div class="card-body small">
+                <dl class="row mb-0">
+                    <dt class="col-5">Llegada</dt><dd class="col-7" th:text="${#temporals.format(r.fechaArribo, 'dd/MM/yyyy HH:mm')}">f</dd>
+                    <dt class="col-5">Placa</dt><dd class="col-7" th:text="${r.placa}">p</dd>
+                    <dt class="col-5">Transportista</dt><dd class="col-7" th:text="${r.transportista.razonSocial}">t</dd>
+                    <dt class="col-5">Conductor</dt><dd class="col-7" th:text="${r.conductor} ?: '—'">c</dd>
+                    <dt class="col-5">Guía remitente</dt><dd class="col-7 codigo" th:text="${r.guia}">g</dd>
+                    <dt class="col-5">Peso guía</dt><dd class="col-7" th:text="${#numbers.formatDecimal(r.pesoGuiaKg, 1, 'COMMA', 2, 'POINT')} + ' kg'">0</dd>
+                    <dt class="col-5">Paquetes guía</dt><dd class="col-7" th:text="${r.paquetesGuia} ?: '—'">0</dd>
+                    <dt class="col-5">Registró</dt><dd class="col-7" th:text="${r.registradoPor}">u</dd>
+                </dl>
+            </div></div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card h-100"><div class="card-header">2. Pesaje en balanza</div><div class="card-body">
+                <form th:if="${!r.cerrada}" th:action="@{/recepciones/{id}/pesaje(id=${r.id})}" th:object="${pesaje}" method="post" novalidate>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <label class="form-label small">Peso bruto (kg)</label>
+                            <input class="form-control" type="number" step="0.01" th:field="*{pesoBrutoKg}" th:classappend="${#fields.hasErrors('pesoBrutoKg')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{pesoBrutoKg}">e</div>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small">Tara (kg)</label>
+                            <input class="form-control" type="number" step="0.01" th:field="*{taraKg}" th:classappend="${#fields.hasErrors('taraKg')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{taraKg}">e</div>
+                        </div>
+                    </div>
+                    <button class="btn btn-outline-primary btn-sm mt-2" type="submit">Registrar pesaje</button>
+                </form>
+                <dl class="row small mt-3 mb-0" th:if="${r.pesoNetoKg != null}">
+                    <dt class="col-6">Peso bruto</dt><dd class="col-6" th:text="${r.pesoBrutoKg} + ' kg'">0</dd>
+                    <dt class="col-6">Tara</dt><dd class="col-6" th:text="${r.taraKg} + ' kg'">0</dd>
+                    <dt class="col-6">Neto balanza</dt><dd class="col-6 fw-bold" th:text="${r.pesoNetoKg} + ' kg'">0</dd>
+                </dl>
+            </div></div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card h-100"><div class="card-header">3. Conciliación guía vs balanza</div><div class="card-body">
+                <p class="small text-muted" th:if="${r.pesoNetoKg == null}">Registre el pesaje para conciliar. Tolerancia: ±<span th:text="${tolerancia}">0.5</span> %</p>
+                <div th:if="${r.pesoNetoKg != null}">
+                    <div class="alert py-2" th:classappend="${r.diferenciaPct.abs() le tolerancia} ? 'alert-success' : 'alert-warning'">
+                        <b th:text="${r.diferenciaPct.abs() le tolerancia} ? 'Dentro de tolerancia' : 'Fuera de tolerancia'">r</b><br>
+                        Diferencia: <span th:text="${r.diferenciaKg}">0</span> kg (<span th:text="${r.diferenciaPct}">0</span> %) ·
+                        tolerancia ±<span th:text="${tolerancia}">0.5</span> %
+                    </div>
+                    <div class="small">Paquetes declarados: <b th:text="${r.paquetesGuia} ?: '—'">0</b><br>
+                        Paquetes registrados: <b th:text="${r.paquetesRegistrados}">0</b><br>
+                        Peso de lotes: <b th:text="${r.pesoLotesKg} + ' kg'">0</b></div>
+                </div>
+                <div class="mt-2" th:if="${r.observacion != null}">
+                    <div class="small text-muted">Observación:</div>
+                    <div class="small" th:text="${r.observacion}">obs</div>
+                </div>
+                <form th:if="${!r.cerrada and r.pesoNetoKg != null}" th:action="@{/recepciones/{id}/observacion(id=${r.id})}" method="post" class="mt-2">
+                    <textarea class="form-control form-control-sm" name="observacion" rows="2" maxlength="500"
+                              placeholder="Observación (obligatoria si está fuera de tolerancia)"></textarea>
+                    <button class="btn btn-outline-secondary btn-sm mt-1" type="submit">Guardar observación</button>
+                </form>
+            </div></div>
+        </div>
+    </div>
+
+    <div class="card mt-3">
+        <div class="card-header">4. Lotes recibidos</div>
+        <div class="card-body">
+            <form th:if="${!r.cerrada}" th:action="@{/recepciones/{id}/lotes(id=${r.id})}" th:object="${lote}" method="post" class="row g-2 align-items-end mb-3" novalidate>
+                <div class="col-md-4">
+                    <label class="form-label small">Producto</label>
+                    <select class="form-select" th:field="*{productoId}" th:classappend="${#fields.hasErrors('productoId')} ? 'is-invalid'">
+                        <option value="">Seleccione…</option>
+                        <option th:each="p : ${productos}" th:value="${p.id}" th:text="${p.etiqueta}">p</option>
+                    </select>
+                    <div class="invalid-feedback" th:errors="*{productoId}">e</div>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small">Lote / colada (opcional)</label>
+                    <input class="form-control text-uppercase" th:field="*{codigoLote}" placeholder="Autogenerado">
+                </div>
+                <div class="col-md-1">
+                    <label class="form-label small">Paquetes</label>
+                    <input class="form-control" type="number" th:field="*{cantidad}" th:classappend="${#fields.hasErrors('cantidad')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:errors="*{cantidad}">e</div>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small">Peso (kg)</label>
+                    <input class="form-control" type="number" step="0.01" th:field="*{pesoKg}" th:classappend="${#fields.hasErrors('pesoKg')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:errors="*{pesoKg}">e</div>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small">Fecha producción</label>
+                    <input class="form-control" type="date" th:field="*{fechaProduccion}" th:classappend="${#fields.hasErrors('fechaProduccion')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:errors="*{fechaProduccion}">e</div>
+                </div>
+                <div class="col-md-1"><button class="btn btn-primary w-100" type="submit">Agregar</button></div>
+            </form>
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead><tr><th>Lote / colada</th><th>Producto</th><th class="text-end">Paquetes</th><th class="text-end">Peso kg</th><th>Producción</th><th>Estado</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="l : ${r.lotes}">
+                        <td class="codigo" th:text="${l.codigoLote}">lote</td>
+                        <td th:text="${l.producto.descripcion}">p</td>
+                        <td class="text-end" th:text="${l.cantidad}">0</td>
+                        <td class="text-end" th:text="${#numbers.formatDecimal(l.pesoKg, 1, 'COMMA', 2, 'POINT')}">0</td>
+                        <td th:text="${#temporals.format(l.fechaProduccion, 'dd/MM/yyyy')}">f</td>
+                        <td><span class="estado" th:classappend="${l.estado.name() == 'RECIBIDO'} ? 'e-info' : 'e-ok'" th:text="${l.estado}">e</span></td>
+                        <td class="text-end">
+                            <form th:if="${!r.cerrada and l.estado.name() == 'RECIBIDO'}" th:action="@{/recepciones/{id}/lotes/{lid}/eliminar(id=${r.id},lid=${l.id})}" method="post" class="m-0"
+                                  onsubmit="return confirm('¿Eliminar el lote?')">
+                                <button class="btn btn-sm btn-link text-danger p-0" type="submit"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(r.lotes)}"><td colspan="7" class="text-center text-muted py-3">Aún no hay lotes</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="small text-muted mt-2 mb-0" th:if="${r.cerrada}">Recepción cerrada. Los lotes en estado RECIBIDO se ubican desde
+                <a th:href="@{/ubicaciones}">Ubicar lotes</a>.</p>
+        </div>
+    </div>
+</main>
+</body>
+</html>

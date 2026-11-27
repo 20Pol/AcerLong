@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:fragment="layout(title, content)">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:replace="${title}">AcerLong VWS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link th:href="@{/css/app.css}" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/guia.js}" defer></script>
+</head>
+<body>
+<div class="app">
+    <nav class="sidebar" aria-label="Menú principal">
+        <div class="brand">
+            <div class="brand-name">AcerLong VWS</div>
+            <div class="brand-sub">CD Arequipa · Aceros Arequipa</div>
+        </div>
+        <div class="menu">
+            <a th:href="@{/panel}" th:classappend="${#strings.startsWith(currentUri,'/panel')} ? 'active'"><i class="bi bi-speedometer2"></i> Panel</a>
+
+            <div class="menu-title" sec:authorize="hasAnyRole('RECEPCIONISTA','OPERADOR','JEFE','ADMIN')">Entrada</div>
+            <a sec:authorize="hasAnyRole('RECEPCIONISTA','JEFE','ADMIN')" th:href="@{/recepciones}"
+               th:classappend="${#strings.startsWith(currentUri,'/recepciones')} ? 'active'"><i class="bi bi-truck"></i> Recepción <span class="menu-badge" th:if="${pendientes.recepcion gt 0}" th:text="${pendientes.recepcion}">0</span></a>
+            <a sec:authorize="hasAnyRole('OPERADOR','RECEPCIONISTA','JEFE','ADMIN')" th:href="@{/ubicaciones}"
+               th:classappend="${currentUri == '/ubicaciones' or #strings.startsWith(currentUri,'/ubicaciones/sugerir')} ? 'active'"><i class="bi bi-box-arrow-in-down"></i> Ubicar lotes <span class="menu-badge" th:if="${pendientes.lotesPorUbicar gt 0}" th:text="${pendientes.lotesPorUbicar}">0</span></a>
+            <a sec:authorize="hasAnyRole('OPERADOR','RECEPCIONISTA','JEFE','ADMIN')" th:href="@{/ubicaciones/traslado}"
+               th:classappend="${#strings.startsWith(currentUri,'/ubicaciones/traslado')} ? 'active'"><i class="bi bi-arrow-left-right"></i> Traslados</a>
+
+            <div class="menu-title" sec:authorize="hasAnyRole('DESPACHO','OPERADOR','JEFE','ADMIN')">Salida</div>
+            <a sec:authorize="hasAnyRole('DESPACHO','JEFE','ADMIN')" th:href="@{/pedidos}"
+               th:classappend="${#strings.startsWith(currentUri,'/pedidos')} ? 'active'"><i class="bi bi-receipt"></i> Pedidos <span class="menu-badge" th:if="${pendientes.pedidosSinPicking gt 0}" th:text="${pendientes.pedidosSinPicking}">0</span></a>
+            <a sec:authorize="hasAnyRole('OPERADOR','DESPACHO','JEFE','ADMIN')" th:href="@{/picking}"
+               th:classappend="${#strings.startsWith(currentUri,'/picking')} ? 'active'"><i class="bi bi-qr-code-scan"></i> Picking <span class="menu-badge" th:if="${pendientes.pickingAbiertos gt 0}" th:text="${pendientes.pickingAbiertos}">0</span></a>
+            <a sec:authorize="hasAnyRole('DESPACHO','JEFE','ADMIN')" th:href="@{/despachos}"
+               th:classappend="${#strings.startsWith(currentUri,'/despachos')} ? 'active'"><i class="bi bi-send"></i> Despachos <span class="menu-badge" th:if="${pendientes.pedidosPorDespachar gt 0}" th:text="${pendientes.pedidosPorDespachar}">0</span></a>
+
+            <div class="menu-title">Inventario</div>
+            <a th:href="@{/inventario/stock}" th:classappend="${#strings.startsWith(currentUri,'/inventario/stock')} ? 'active'"><i class="bi bi-boxes"></i> Stock</a>
+            <a th:href="@{/inventario/kardex}" th:classappend="${#strings.startsWith(currentUri,'/inventario/kardex')} ? 'active'"><i class="bi bi-journal-text"></i> Kárdex</a>
+            <a th:href="@{/inventario/trazabilidad}" th:classappend="${#strings.startsWith(currentUri,'/inventario/trazabilidad')} ? 'active'"><i class="bi bi-diagram-3"></i> Trazabilidad</a>
+            <a sec:authorize="hasAnyRole('CONTROLLER','OPERADOR','JEFE','ADMIN')" th:href="@{/conteos}"
+               th:classappend="${#strings.startsWith(currentUri,'/conteos')} ? 'active'"><i class="bi bi-clipboard-check"></i> Conteo cíclico <span class="menu-badge" th:if="${pendientes.ajustesPorAprobar gt 0}" th:text="${pendientes.ajustesPorAprobar}">0</span></a>
+            <a sec:authorize="hasAnyRole('CONTROLLER','JEFE','ADMIN')" th:href="@{/reportes}"
+               th:classappend="${#strings.startsWith(currentUri,'/reportes')} ? 'active'"><i class="bi bi-file-earmark-bar-graph"></i> Reportes</a>
+
+            <div class="menu-title" sec:authorize="hasAnyRole('JEFE','ADMIN')">Maestros</div>
+            <a sec:authorize="hasAnyRole('JEFE','ADMIN')" th:href="@{/maestros/productos}" th:classappend="${#strings.startsWith(currentUri,'/maestros/productos')} ? 'active'"><i class="bi bi-tags"></i> Productos</a>
+            <a sec:authorize="hasAnyRole('JEFE','ADMIN')" th:href="@{/maestros/zonas}" th:classappend="${#strings.startsWith(currentUri,'/maestros/zonas')} ? 'active'"><i class="bi bi-grid-3x3"></i> Zonas</a>
+            <a sec:authorize="hasAnyRole('JEFE','ADMIN')" th:href="@{/maestros/ubicaciones}" th:classappend="${#strings.startsWith(currentUri,'/maestros/ubicaciones')} ? 'active'"><i class="bi bi-geo-alt"></i> Ubicaciones</a>
+            <a sec:authorize="hasAnyRole('JEFE','ADMIN')" th:href="@{/maestros/clientes}" th:classappend="${#strings.startsWith(currentUri,'/maestros/clientes')} ? 'active'"><i class="bi bi-people"></i> Clientes</a>
+            <a sec:authorize="hasAnyRole('JEFE','ADMIN')" th:href="@{/maestros/transportistas}" th:classappend="${#strings.startsWith(currentUri,'/maestros/transportistas')} ? 'active'"><i class="bi bi-truck-front"></i> Transportistas</a>
+
+            <div class="menu-title" sec:authorize="hasRole('ADMIN')">Administración</div>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/usuarios}" th:classappend="${#strings.startsWith(currentUri,'/admin/usuarios')} ? 'active'"><i class="bi bi-person-gear"></i> Usuarios</a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/auditoria}" th:classappend="${#strings.startsWith(currentUri,'/admin/auditoria')} ? 'active'"><i class="bi bi-shield-check"></i> Auditoría</a>
+        </div>
+    </nav>
+
+    <div class="main">
+        <header class="topbar">
+            <div class="topbar-title" th:text="${usuarioActual != null} ? ${usuarioActual.rol.descripcion} : ''">Rol</div>
+            <div class="topbar-actions">
+                <span class="user" th:if="${usuarioActual != null}">
+                    <i class="bi bi-person-circle"></i> <span th:text="${usuarioActual.nombres}">Usuario</span>
+                </span>
+                <button th:if="${usuarioActual != null}" id="abrir-guia" class="btn btn-sm btn-outline-primary" type="button" hidden>
+                    <i class="bi bi-question-circle" aria-hidden="true"></i> Guía
+                </button>
+                <form th:action="@{/logout}" method="post" class="m-0">
+                    <button class="btn btn-sm btn-outline-secondary" type="submit"><i class="bi bi-box-arrow-right"></i> Salir</button>
+                </form>
+            </div>
+        </header>
+        <div class="tareas-bar">
+            <span class="tareas-titulo"><i class="bi bi-list-task"></i> Por hacer:</span>
+            <a class="tarea-chip" sec:authorize="hasAnyRole('RECEPCIONISTA','JEFE','ADMIN')" th:if="${pendientes.camionesEnPatio gt 0}" th:href="@{/recepciones}">
+                <b th:text="${pendientes.camionesEnPatio}">0</b> camión(es) en patio sin pesaje</a>
+            <a class="tarea-chip" sec:authorize="hasAnyRole('RECEPCIONISTA','JEFE','ADMIN')" th:if="${pendientes.recepcionesPorCerrar gt 0}" th:href="@{/recepciones}">
+                <b th:text="${pendientes.recepcionesPorCerrar}">0</b> recepción(es) por cerrar</a>
+            <a class="tarea-chip" sec:authorize="hasAnyRole('OPERADOR','RECEPCIONISTA','JEFE','ADMIN')" th:if="${pendientes.lotesPorUbicar gt 0}" th:href="@{/ubicaciones}">
+                <b th:text="${pendientes.lotesPorUbicar}">0</b> lote(s) por ubicar</a>
+            <a class="tarea-chip" sec:authorize="hasAnyRole('DESPACHO','JEFE','ADMIN')" th:if="${pendientes.pedidosSinPicking gt 0}" th:href="@{/pedidos}">
+                <b th:text="${pendientes.pedidosSinPicking}">0</b> pedido(s) sin picking</a>
+            <a class="tarea-chip" sec:authorize="hasAnyRole('OPERADOR','DESPACHO','JEFE','ADMIN')" th:if="${pendientes.pickingAbiertos gt 0}" th:href="@{/picking}">
+                <b th:text="${pendientes.pickingAbiertos}">0</b> picking(s) en curso</a>
+            <a class="tarea-chip" sec:authorize="hasAnyRole('DESPACHO','JEFE','ADMIN')" th:if="${pendientes.pedidosPorDespachar gt 0}" th:href="@{/despachos}">
+                <b th:text="${pendientes.pedidosPorDespachar}">0</b> pedido(s) por despachar</a>
+            <a class="tarea-chip urgente" sec:authorize="hasAnyRole('JEFE','ADMIN')" th:if="${pendientes.ajustesPorAprobar gt 0}" th:href="@{/conteos}">
+                <b th:text="${pendientes.ajustesPorAprobar}">0</b> ajuste(s) por aprobar</a>
+            <a class="tarea-chip" sec:authorize="hasAnyRole('CONTROLLER','OPERADOR','JEFE','ADMIN')" th:if="${pendientes.conteosAbiertos gt 0}" th:href="@{/conteos}">
+                <b th:text="${pendientes.conteosAbiertos}">0</b> conteo(s) abierto(s)</a>
+            <span class="tarea-ok" th:if="${pendientes.total == 0}"><i class="bi bi-check-circle"></i> Todo al día</span>
+        </div>
+        <div class="content">
+            <div th:if="${ok}" class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="bi bi-check-circle"></i> <span th:text="${ok}">ok</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="bi bi-exclamation-triangle"></i> <span th:text="${error}">error</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            <th:block th:replace="${content}">contenido</th:block>
+        </div>
+    </div>
+</div>
+<th:block th:replace="~{fragments/guia :: recorrido}"></th:block>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::main})}">
+<head><title>Despachar · AcerLong VWS</title></head>
+<body>
+<main>
+    <h1 class="page">Despacho del pedido <span class="codigo" th:text="${p.nroPedido}">PED</span></h1>
+    <div class="row g-3">
+        <div class="col-lg-7">
+            <div class="card"><div class="card-header">Datos del traslado</div><div class="card-body">
+                <form th:action="@{/despachos/nuevo}" th:object="${form}" method="post" novalidate>
+                    <input type="hidden" name="pedidoId" th:value="${p.id}">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small">Motivo de traslado</label>
+                            <select class="form-select" th:field="*{motivo}">
+                                <option value="VENTA">Venta</option>
+                                <option value="TRASLADO_ENTRE_ESTABLECIMIENTOS">Traslado entre establecimientos</option>
+                                <option value="OTROS">Otros</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small">Punto de partida</label>
+                            <input class="form-control" th:value="${puntoPartida}" disabled>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small">Punto de llegada</label>
+                            <input class="form-control" th:field="*{puntoLlegada}" th:classappend="${#fields.hasErrors('puntoLlegada')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{puntoLlegada}">e</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small">Transportista</label>
+                            <select class="form-select" th:field="*{transportistaId}" th:classappend="${#fields.hasErrors('transportistaId')} ? 'is-invalid'">
+                                <option value="">Seleccione…</option>
+                                <option th:each="t : ${transportistas}" th:value="${t.id}" th:text="${t.razonSocial}">t</option>
+                            </select>
+                            <div class="invalid-feedback" th:errors="*{transportistaId}">e</div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small">Placa</label>
+                            <input class="form-control text-uppercase" th:field="*{placa}" th:classappend="${#fields.hasErrors('placa')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{placa}">e</div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small">Licencia conductor</label>
+                            <input class="form-control text-uppercase" th:field="*{licenciaConductor}" th:classappend="${#fields.hasErrors('licenciaConductor')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{licenciaConductor}">e</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small">Peso neto en balanza de salida (kg, opcional)</label>
+                            <input class="form-control" type="number" step="0.01" th:field="*{pesoBalanzaKg}" th:classappend="${#fields.hasErrors('pesoBalanzaKg')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{pesoBalanzaKg}">e</div>
+                        </div>
+                    </div>
+                    <div class="mt-4 d-flex gap-2">
+                        <button class="btn btn-primary" type="submit"><i class="bi bi-file-earmark-check"></i> Emitir guía de remisión</button>
+                        <a class="btn btn-outline-secondary" th:href="@{/despachos}">Cancelar</a>
+                    </div>
+                </form>
+            </div></div>
+        </div>
+        <div class="col-lg-5">
+            <div class="card"><div class="card-header">Carga preparada</div><div class="card-body p-0">
+                <table class="table table-sm mb-0 small">
+                    <thead><tr><th>Lote</th><th>Producto</th><th class="text-end">Cant.</th><th class="text-end">kg</th></tr></thead>
+                    <tbody>
+                    <th:block th:each="o : ${ordenes}">
+                        <tr th:each="t : ${o.tareas}">
+                            <td class="codigo" th:text="${t.stock.lote.codigoLote}">L</td>
+                            <td th:text="${t.stock.lote.producto.sku}">sku</td>
+                            <td class="text-end" th:text="${t.cantidad}">0</td>
+                            <td class="text-end" th:text="${t.pesoKg}">0</td>
+                        </tr>
+                    </th:block>
+                    </tbody>
+                </table>
+            </div></div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

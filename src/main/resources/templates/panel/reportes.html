@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::main})}">
+<head><title>Reportes · AcerLong VWS</title></head>
+<body>
+<main>
+    <h1 class="page">Reportes</h1>
+    <div class="row g-3 mb-3">
+        <div class="col-md-4"><div class="card h-100"><div class="card-body">
+            <h6><i class="bi bi-send"></i> Despachos del día</h6>
+            <form th:action="@{/reportes/despachos}" method="get" class="d-flex gap-2">
+                <input class="form-control" type="date" name="fecha" th:value="${hoy}">
+                <button class="btn btn-primary" type="submit">Ver</button>
+            </form>
+        </div></div></div>
+        <div class="col-md-4"><div class="card h-100"><div class="card-body">
+            <h6><i class="bi bi-journal-text"></i> Kárdex por producto</h6>
+            <p class="small text-muted">Consulta y exportación a Excel (CSV).</p>
+            <a class="btn btn-outline-primary" th:href="@{/inventario/kardex}">Ir al kárdex</a>
+        </div></div></div>
+        <div class="col-md-4"><div class="card h-100"><div class="card-body">
+            <h6><i class="bi bi-boxes"></i> Stock valorizado en peso</h6>
+            <p class="small text-muted">Stock por lote y ubicación en Excel (CSV).</p>
+            <a class="btn btn-outline-primary" th:href="@{/reportes/stock.csv}">Descargar</a>
+        </div></div></div>
+    </div>
+    <div class="card"><div class="card-header">Recepciones con diferencia de peso (observadas)</div>
+        <div class="card-body p-0 table-responsive">
+            <table class="table table-sm mb-0">
+                <thead><tr><th>Recepción</th><th>Fecha</th><th>Guía</th><th class="text-end">Peso guía</th><th class="text-end">Neto balanza</th><th class="text-end">Dif. %</th><th>Observación</th></tr></thead>
+                <tbody>
+                <tr th:each="r : ${observadas}">
+                    <td><a class="codigo" th:href="@{/recepciones/{id}(id=${r.id})}" th:text="${r.numero}">R</a></td>
+                    <td th:text="${#temporals.format(r.fechaArribo, 'dd/MM/yyyy')}">f</td>
+                    <td th:text="${r.guia}">g</td>
+                    <td class="text-end" th:text="${r.pesoGuiaKg}">0</td>
+                    <td class="text-end" th:text="${r.pesoNetoKg}">0</td>
+                    <td class="text-end" th:text="${r.diferenciaPct}">0</td>
+                    <td class="small" th:text="${r.observacion} ?: '—'">o</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(observadas)}"><td colspan="7" class="text-center text-muted py-3">Sin recepciones observadas</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+</body>
+</html>

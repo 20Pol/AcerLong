@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::main})}">
+<head><title>Picking · AcerLong VWS</title></head>
+<body>
+<main>
+    <div style="max-width: 480px" class="mx-auto">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <div>
+                <div class="codigo fs-5" th:text="${o.numero}">OP</div>
+                <div class="small text-muted" th:text="${o.pedido.nroPedido + ' · ' + o.pedido.cliente.razonSocial}">PED</div>
+            </div>
+            <span class="badge text-bg-dark fs-6" th:text="${o.tareasHechas + ' / ' + #lists.size(o.tareas)}">0/0</span>
+        </div>
+
+        <div th:if="${tarea != null}">
+            <div class="card tarea-actual mb-3"><div class="card-body">
+                <div class="small text-muted">Ir a ubicación</div>
+                <div class="ubic-grande" th:text="${tarea.stock.ubicacion.codigo}">A-R03-N2-P05</div>
+                <div class="small text-muted mt-2">Recoger</div>
+                <div class="fw-bold" th:text="${tarea.stock.lote.producto.descripcion}">producto</div>
+                <div>Lote: <span class="codigo" th:text="${tarea.stock.lote.codigoLote}">lote</span></div>
+                <div>Cantidad: <b th:text="${tarea.cantidad + ' ' + tarea.stock.lote.producto.unidad}">3 PQT</b>
+                    (<span th:text="${tarea.pesoKg}">0</span> kg)</div>
+            </div></div>
+
+            <form th:action="@{/picking/{id}/escaneo(id=${o.id})}" method="post" id="formEscaneo">
+                <input type="hidden" name="tareaId" th:value="${tarea.id}">
+                <label class="form-label small" for="qrUbicacion">1. QR de la ubicación</label>
+                <div class="input-group input-group-lg mb-2">
+                    <input class="form-control text-uppercase codigo" id="qrUbicacion" name="qrUbicacion" required autocomplete="off">
+                    <button class="btn btn-outline-primary" type="button" data-qr-target="qrUbicacion"><i class="bi bi-qr-code-scan"></i></button>
+                </div>
+                <label class="form-label small" for="qrLote">2. QR del lote</label>
+                <div class="input-group input-group-lg mb-3">
+                    <input class="form-control text-uppercase codigo" id="qrLote" name="qrLote" required autocomplete="off">
+                    <button class="btn btn-outline-primary" type="button" data-qr-target="qrLote" data-qr-submit="true"><i class="bi bi-qr-code-scan"></i></button>
+                </div>
+                <button class="btn btn-success btn-xl w-100" type="submit"><i class="bi bi-check2-circle"></i>
+                    Confirmar <span th:text="${tarea.cantidad + ' ' + tarea.stock.lote.producto.unidad}">3 PQT</span></button>
+            </form>
+            <form th:action="@{/picking/{id}/faltante(id=${o.id})}" method="post" class="mt-2"
+                  onsubmit="return confirm('¿Reportar faltante en esta ubicación?')">
+                <input type="hidden" name="tareaId" th:value="${tarea.id}">
+                <button class="btn btn-outline-danger w-100" type="submit">Reportar faltante</button>
+            </form>
+        </div>
+
+        <div th:if="${tarea == null}" class="card"><div class="card-body text-center p-4">
+            <i class="bi bi-check2-all text-success" style="font-size: 48px"></i>
+            <h5 class="mt-2">Picking completado</h5>
+            <p class="text-muted small">El pedido está listo para despacho.</p>
+            <a class="btn btn-outline-primary" th:href="@{/picking}">Volver a órdenes</a>
+        </div></div>
+
+        <div class="card mt-3"><div class="card-header small">Tareas de la orden</div><div class="card-body p-0">
+            <table class="table table-sm mb-0 small">
+                <tbody>
+                <tr th:each="t : ${o.tareas}" th:classappend="${t.escaneado} ? 'text-muted'">
+                    <td th:text="${t.secuencia}">1</td>
+                    <td class="codigo" th:text="${t.stock.ubicacion.codigo}">U</td>
+                    <td class="codigo" th:text="${t.stock.lote.codigoLote}">L</td>
+                    <td class="text-end" th:text="${t.cantidad}">0</td>
+                    <td><i th:class="${t.escaneado} ? 'bi bi-check-circle-fill text-success' : 'bi bi-circle'"></i></td>
+                </tr>
+                </tbody>
+            </table>
+        </div></div>
+    </div>
+    <th:block th:replace="~{fragments/qr :: lector}"></th:block>
+</main>
+</body>
+</html>

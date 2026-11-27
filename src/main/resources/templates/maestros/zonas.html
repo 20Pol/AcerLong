@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::main})}">
+<head><title>Zonas · AcerLong VWS</title></head>
+<body>
+<main>
+    <h1 class="page">Zonas del almacén</h1>
+    <div class="row g-3">
+        <div class="col-lg-4"><div class="card"><div class="card-header">Nueva zona</div><div class="card-body">
+            <form th:action="@{/maestros/zonas}" th:object="${zona}" method="post" novalidate>
+                <div class="mb-2"><label class="form-label small">Código</label>
+                    <input class="form-control text-uppercase" th:field="*{codigo}" placeholder="Z-F" th:classappend="${#fields.hasErrors('codigo')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:errors="*{codigo}">e</div></div>
+                <div class="mb-2"><label class="form-label small">Nombre</label>
+                    <input class="form-control" th:field="*{nombre}" th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:errors="*{nombre}">e</div></div>
+                <div class="mb-2"><label class="form-label small">Tipo</label>
+                    <select class="form-select" th:field="*{tipo}">
+                        <option value="RACK_CANTILEVER">Rack cantilever</option><option value="RACK_SELECTIVO">Rack selectivo</option>
+                        <option value="PISO">Piso</option><option value="PATIO">Patio</option>
+                    </select></div>
+                <div class="mb-3"><label class="form-label small">Familia permitida</label>
+                    <select class="form-select" th:field="*{familiaPermitida}">
+                        <option value="">Cualquiera</option>
+                        <option th:each="f : ${familias}" th:value="${f}" th:text="${f}">f</option>
+                    </select></div>
+                <button class="btn btn-primary" type="submit">Guardar</button>
+            </form>
+        </div></div></div>
+        <div class="col-lg-8"><div class="card"><div class="card-body p-0">
+            <table class="table mb-0">
+                <thead><tr><th>Código</th><th>Nombre</th><th>Tipo</th><th>Familia</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="z : ${zonas}">
+                    <td class="codigo" th:text="${z.codigo}">Z</td><td th:text="${z.nombre}">n</td><td th:text="${z.tipo}">t</td>
+                    <td th:text="${z.familiaPermitida} ?: 'Cualquiera'">f</td>
+                    <td><a class="btn btn-sm btn-outline-primary" th:href="@{/maestros/ubicaciones(zonaId=${z.id})}">Ubicaciones</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div></div></div>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<table><tr>
+<td th:fragment="estado(e)">
+    <span class="estado" th:classappend="${e.name() == 'CONCILIADA'} ? 'e-ok' : (${e.name() == 'OBSERVADA'} ? 'e-warn' : (${e.name() == 'CERRADA'} ? 'e-gris' : 'e-info'))"
+          th:text="${e}">ESTADO</span>
+</td>
+</tr></table>
+</body>
+</html>

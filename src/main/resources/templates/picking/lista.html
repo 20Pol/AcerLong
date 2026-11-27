@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::main})}">
+<head><title>Picking · AcerLong VWS</title></head>
+<body>
+<main>
+    <h1 class="page">Órdenes de picking</h1>
+    <div class="row g-3">
+        <div class="col-12" th:each="o : ${ordenesPendientes}">
+            <div class="card"><div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>
+                    <div class="codigo fs-5" th:text="${o.numero}">OP</div>
+                    <div class="small text-muted"><span th:text="${o.pedido.nroPedido}">PED</span> · <span th:text="${o.pedido.cliente.razonSocial}">cliente</span></div>
+                    <div class="small">Operador: <b th:text="${o.operador} ?: 'sin asignar'">op</b> · Avance <b th:text="${o.tareasHechas + ' / ' + #lists.size(o.tareas)}">0</b></div>
+                </div>
+                <a class="btn btn-primary btn-lg" th:href="@{/picking/{id}(id=${o.id})}"><i class="bi bi-qr-code-scan"></i>
+                    <span th:text="${o.estado.name() == 'GENERADA'} ? 'Iniciar' : 'Continuar'">Iniciar</span></a>
+            </div></div>
+        </div>
+        <div class="col-12" th:if="${#lists.isEmpty(ordenesPendientes)}">
+            <div class="alert alert-light border">No hay órdenes de picking pendientes.</div>
+        </div>
+    </div>
+    <div class="card mt-3"><div class="card-header">Órdenes recientes</div><div class="card-body p-0 table-responsive">
+        <table class="table table-sm mb-0">
+            <thead><tr><th>Orden</th><th>Pedido</th><th>Generada</th><th>Fin</th><th>Estado</th></tr></thead>
+            <tbody>
+            <tr th:each="o : ${recientes}">
+                <td><a class="codigo" th:href="@{/picking/{id}(id=${o.id})}" th:text="${o.numero}">OP</a></td>
+                <td th:text="${o.pedido.nroPedido}">PED</td>
+                <td th:text="${#temporals.format(o.fechaGeneracion, 'dd/MM HH:mm')}">f</td>
+                <td th:text="${o.fechaFin != null} ? ${#temporals.format(o.fechaFin, 'dd/MM HH:mm')} : '—'">f</td>
+                <td th:text="${o.estado}">E</td>
+            </tr>
+            </tbody>
+        </table>
+    </div></div>
+</main>
+</body>
+</html>

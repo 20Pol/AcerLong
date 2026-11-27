@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::main})}">
+<head><title>Pedido · AcerLong VWS</title></head>
+<body>
+<main>
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <h1 class="page m-0">Pedido <span class="codigo" th:text="${p.nroPedido}">PED</span>
+            <span class="estado ms-2" th:classappend="${p.estado.name() == 'DESPACHADO'} ? 'e-gris' : (${p.estado.name() == 'LISTO'} ? 'e-ok' : (${p.estado.name() == 'EN_PICKING'} ? 'e-warn' : 'e-info'))" th:text="${p.estado}">E</span></h1>
+        <div class="d-flex gap-2">
+            <a class="btn btn-primary" th:if="${p.estado.name() == 'LISTO'}" th:href="@{/despachos/nuevo(pedidoId=${p.id})}"><i class="bi bi-send"></i> Despachar</a>
+            <a class="btn btn-outline-primary" th:if="${despacho != null}" th:href="@{/despachos/{id}/guia(id=${despacho.id})}"><i class="bi bi-file-earmark-text"></i> Guía <span th:text="${despacho.guia}"></span></a>
+            <a class="btn btn-outline-secondary" th:href="@{/pedidos}">Volver</a>
+        </div>
+    </div>
+    <div th:replace="~{fragments/pasos :: barra(${p.pasos}, ${p.siguientePaso}, ${p.avancePct})}"></div>
+    <div class="card mb-3"><div class="card-body small">
+        <b>Cliente:</b> <span th:text="${p.cliente.razonSocial}">c</span> (<span th:text="${p.cliente.ruc}">ruc</span>) ·
+        <b>Entrega:</b> <span th:text="${#temporals.format(p.fechaEntrega, 'dd/MM/yyyy')}">f</span> ·
+        <b>Dirección:</b> <span th:text="${p.cliente.direccionEntrega}">d</span>
+    </div></div>
+
+    <div class="card mb-3">
+        <div class="card-header">Productos solicitados</div>
+        <div class="card-body">
+            <form th:if="${p.editable}" th:action="@{/pedidos/{id}/lineas(id=${p.id})}" method="post" class="row g-2 align-items-end mb-3">
+                <div class="col-md-7">
+                    <label class="form-label small">Producto</label>
+                    <select class="form-select" name="productoId" required>
+                        <option value="">Seleccione…</option>
+                        <option th:each="pr : ${productos}" th:value="${pr.id}" th:text="${pr.etiqueta}">p</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small">Cantidad (paq./rollos)</label>
+                    <input class="form-control" type="number" name="cantidad" min="1" required>
+                </div>
+                <div class="col-md-3"><button class="btn btn-outline-primary w-100" type="submit">Agregar línea</button></div>
+            </form>
+            <table class="table table-sm mb-0">
+                <thead><tr><th>SKU</th><th>Producto</th><th class="text-end">Solicitado</th><th class="text-end">Atendido</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="d : ${p.detalles}">
+                    <td class="codigo" th:text="${d.producto.sku}">sku</td>
+                    <td th:text="${d.producto.descripcion}">p</td>
+                    <td class="text-end" th:text="${d.cantidad + ' ' + d.producto.unidad}">0</td>
+                    <td class="text-end" th:text="${d.cantidadAtendida}">0</td>
+                    <td class="text-end">
+                        <form th:if="${p.editable}" th:action="@{/pedidos/{id}/lineas/{did}/eliminar(id=${p.id},did=${d.id})}" method="post" class="m-0">
+                            <button class="btn btn-sm btn-link text-danger p-0" type="submit"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(p.detalles)}"><td colspan="5" class="text-center text-muted py-3">Agregue productos al pedido</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card mb-3" th:if="${p.editable and !#lists.isEmpty(p.detalles)}">
+        <div class="card-header">Generar orden de picking (FIFO)</div>
+        <div class="card-body">
+            <form th:action="@{/pedidos/{id}/picking(id=${p.id})}" method="post" class="row g-2 align-items-end">
+                <div class="col-md-6">
+                    <label class="form-label small">Operador asignado</label>
+                    <select class="form-select" name="operador">
+                        <option value="">Sin asignar</option>
+                        <option th:each="o : ${operadores}" th:value="${o.username}" th:text="${o.nombres}">op</option>
+                    </select>
+                </div>
+                <div class="col-md-4"><button class="btn btn-primary w-100" type="submit"><i class="bi bi-list-check"></i> Generar picking</button></div>
+            </form>
+            <p class="small text-muted mt-2 mb-0">Se asignan los lotes con fecha de producción más antigua y se reserva el stock.</p>
+        </div>
+    </div>
+
+    <div class="card" th:if="${!#lists.isEmpty(ordenes)}">
+        <div class="card-header">Órdenes de picking</div>
+        <div class="card-body p-0">
+            <table class="table table-sm mb-0">
+                <thead><tr><th>Orden</th><th>Operador</th><th>Avance</th><th>Estado</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="o : ${ordenes}">
+                    <td class="codigo" th:text="${o.numero}">OP</td>
+                    <td th:text="${o.operador} ?: '—'">op</td>
+                    <td th:text="${o.tareasHechas + ' / ' + #lists.size(o.tareas)}">0</td>
+                    <td th:text="${o.estado}">E</td>
+                    <td class="text-end"><a class="btn btn-sm btn-outline-primary" th:href="@{/picking/{id}(id=${o.id})}">Ver</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+</body>
+</html>

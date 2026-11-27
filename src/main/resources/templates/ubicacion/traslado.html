@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::main})}">
+<head><title>Traslados · AcerLong VWS</title></head>
+<body>
+<main>
+    <h1 class="page">Traslado interno entre ubicaciones</h1>
+    <div class="card mb-3" style="max-width: 640px"><div class="card-body">
+        <form th:action="@{/ubicaciones/traslado}" method="get" class="row g-2 align-items-end">
+            <div class="col">
+                <label class="form-label" for="loteBuscar">Lote a trasladar</label>
+                <input class="form-control text-uppercase codigo" id="loteBuscar" name="lote" required th:value="${lote != null} ? ${lote.codigoLote} : ''">
+            </div>
+            <div class="col-auto"><button class="btn btn-outline-primary" type="button" data-qr-target="loteBuscar" data-qr-submit="true"><i class="bi bi-qr-code-scan"></i></button></div>
+            <div class="col-auto"><button class="btn btn-primary" type="submit">Buscar</button></div>
+        </form>
+    </div></div>
+
+    <div class="card" th:if="${lote != null}">
+        <div class="card-header"><span class="codigo" th:text="${lote.codigoLote}">L</span> · <span th:text="${lote.producto.descripcion}">p</span></div>
+        <div class="card-body p-0 table-responsive">
+            <table class="table mb-0">
+                <thead><tr><th>Ubicación actual</th><th class="text-end">Cantidad</th><th class="text-end">Reservada</th><th class="text-end">Peso kg</th><th style="width:420px">Trasladar a</th></tr></thead>
+                <tbody>
+                <tr th:each="s : ${stocks}">
+                    <td class="codigo" th:text="${s.ubicacion.codigo}">U</td>
+                    <td class="text-end" th:text="${s.cantidad}">0</td>
+                    <td class="text-end" th:text="${s.cantidadReservada}">0</td>
+                    <td class="text-end" th:text="${s.pesoKg}">0</td>
+                    <td>
+                        <form th:action="@{/ubicaciones/traslado}" method="post" class="d-flex gap-1">
+                            <input type="hidden" name="stockId" th:value="${s.id}">
+                            <input type="hidden" name="lote" th:value="${lote.codigoLote}">
+                            <input class="form-control form-control-sm text-uppercase codigo" th:id="'dest' + ${s.id}" name="destino" placeholder="Ubicación destino" required>
+                            <button class="btn btn-sm btn-outline-primary" type="button" th:attr="data-qr-target=${'dest' + s.id}"><i class="bi bi-qr-code-scan"></i></button>
+                            <input class="form-control form-control-sm" style="width:80px" type="number" name="cantidad" min="1" th:max="${s.disponible}" th:value="${s.disponible}" required>
+                            <button class="btn btn-sm btn-primary" type="submit">Mover</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(stocks)}"><td colspan="5" class="text-center text-muted py-3">El lote no tiene stock ubicado</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <th:block th:replace="~{fragments/qr :: lector}"></th:block>
+</main>
+</body>
+</html>

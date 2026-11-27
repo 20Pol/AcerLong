@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::main})}">
+<head><title>Registrar arribo · AcerLong VWS</title></head>
+<body>
+<main>
+    <h1 class="page">Registrar arribo de camión (planta Pisco)</h1>
+    <div class="card" style="max-width: 760px"><div class="card-body">
+        <form th:action="@{/recepciones/nueva}" th:object="${form}" method="post" novalidate>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Transportista</label>
+                    <select class="form-select" th:field="*{transportistaId}" th:classappend="${#fields.hasErrors('transportistaId')} ? 'is-invalid'">
+                        <option value="">Seleccione…</option>
+                        <option th:each="t : ${transportistas}" th:value="${t.id}" th:text="${t.razonSocial}">t</option>
+                    </select>
+                    <div class="invalid-feedback" th:errors="*{transportistaId}">error</div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Placa</label>
+                    <input class="form-control text-uppercase" th:field="*{placa}" placeholder="V3K-842" th:classappend="${#fields.hasErrors('placa')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:errors="*{placa}">error</div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Conductor</label>
+                    <input class="form-control" th:field="*{conductor}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Serie guía remitente</label>
+                    <input class="form-control text-uppercase" th:field="*{serieGuia}" th:classappend="${#fields.hasErrors('serieGuia')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:errors="*{serieGuia}">error</div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Número guía</label>
+                    <input class="form-control" th:field="*{numeroGuia}" th:classappend="${#fields.hasErrors('numeroGuia')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:errors="*{numeroGuia}">error</div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Peso según guía (kg)</label>
+                    <input class="form-control" type="number" step="0.01" th:field="*{pesoGuiaKg}" th:classappend="${#fields.hasErrors('pesoGuiaKg')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:errors="*{pesoGuiaKg}">error</div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Paquetes declarados</label>
+                    <input class="form-control" type="number" th:field="*{paquetesGuia}" th:classappend="${#fields.hasErrors('paquetesGuia')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:errors="*{paquetesGuia}">error</div>
+                </div>
+            </div>
+            <div class="mt-4 d-flex gap-2">
+                <button class="btn btn-primary" type="submit">Registrar arribo</button>
+                <a class="btn btn-outline-secondary" th:href="@{/recepciones}">Cancelar</a>
+            </div>
+        </form>
+    </div></div>
+</main>
+</body>
+</html>

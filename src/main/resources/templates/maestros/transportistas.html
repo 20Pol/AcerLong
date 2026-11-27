@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::main})}">
+<head><title>Transportistas · AcerLong VWS</title></head>
+<body>
+<main>
+    <h1 class="page">Transportistas</h1>
+    <div class="row g-3">
+        <div class="col-lg-4"><div class="card"><div class="card-header">Nuevo transportista</div><div class="card-body">
+            <form th:action="@{/maestros/transportistas}" th:object="${transportista}" method="post" novalidate>
+                <div class="mb-2"><label class="form-label small">RUC</label>
+                    <input class="form-control" th:field="*{ruc}" th:classappend="${#fields.hasErrors('ruc')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:errors="*{ruc}">e</div></div>
+                <div class="mb-3"><label class="form-label small">Razón social</label>
+                    <input class="form-control" th:field="*{razonSocial}" th:classappend="${#fields.hasErrors('razonSocial')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:errors="*{razonSocial}">e</div></div>
+                <button class="btn btn-primary" type="submit">Guardar</button>
+            </form>
+        </div></div></div>
+        <div class="col-lg-8"><div class="card"><div class="card-body p-0">
+            <table class="table table-sm mb-0">
+                <thead><tr><th>RUC</th><th>Razón social</th></tr></thead>
+                <tbody><tr th:each="t : ${transportistas}"><td th:text="${t.ruc}">r</td><td th:text="${t.razonSocial}">n</td></tr></tbody>
+            </table>
+        </div></div></div>
+    </div>
+</main>
+</body>
+</html>

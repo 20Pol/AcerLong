@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <title th:text="'Guía ' + ${d.guia}">Guía</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background: #eef2f6; font-size: 12px; }
+        .hoja { width: 210mm; min-height: 270mm; margin: 16px auto; background: #fff; padding: 14mm; }
+        .cab { display: flex; justify-content: space-between; border-bottom: 2px solid #13294b; padding-bottom: 8px; }
+        .caja { border: 2px solid #13294b; padding: 8px 14px; text-align: center; font-weight: 700; }
+        h6 { background: #13294b; color: #fff; padding: 4px 8px; margin: 14px 0 6px; font-size: 12px; }
+        table th { background: #f1f4f8; }
+        .proto { color: #b3261e; font-weight: 700; }
+        @media print { body { background: #fff; } .hoja { margin: 0; width: auto; } .no-print { display: none; } }
+    </style>
+</head>
+<body>
+<div class="no-print text-center mt-3">
+    <button class="btn btn-danger btn-sm" onclick="window.print()">Imprimir / guardar PDF</button>
+    <a class="btn btn-outline-secondary btn-sm" th:href="@{/despachos}">Volver a despachos</a>
+</div>
+<div class="hoja">
+    <div class="cab">
+        <div>
+            <div class="fs-5 fw-bold">Corporación Aceros Arequipa S.A.</div>
+            <div>Centro de Distribución Arequipa</div>
+            <div th:text="${d.puntoPartida}">direccion</div>
+        </div>
+        <div class="caja">
+            <div>RUC: 20XXXXXXXXX</div>
+            <div>GUÍA DE REMISIÓN ELECTRÓNICA</div>
+            <div>REMITENTE</div>
+            <div class="fs-5" th:text="${d.guia}">T001-00000001</div>
+        </div>
+    </div>
+
+    <h6>DATOS DEL TRASLADO</h6>
+    <table class="table table-sm table-bordered mb-0">
+        <tr><th style="width:25%">Fecha de inicio de traslado</th><td th:text="${#temporals.format(d.fechaTraslado, 'dd/MM/yyyy HH:mm')}">f</td>
+            <th style="width:20%">Motivo</th><td th:text="${d.motivo}">VENTA</td></tr>
+        <tr><th>Punto de partida</th><td colspan="3" th:text="${d.puntoPartida}">p</td></tr>
+        <tr><th>Punto de llegada</th><td colspan="3" th:text="${d.puntoLlegada}">l</td></tr>
+    </table>
+
+    <h6>DESTINATARIO</h6>
+    <table class="table table-sm table-bordered mb-0">
+        <tr><th style="width:25%">Razón social</th><td th:text="${d.pedido.cliente.razonSocial}">c</td>
+            <th style="width:12%">RUC/DNI</th><td th:text="${d.pedido.cliente.ruc}">r</td></tr>
+        <tr><th>Pedido</th><td colspan="3" th:text="${d.pedido.nroPedido}">PED</td></tr>
+    </table>
+
+    <h6>TRANSPORTE</h6>
+    <table class="table table-sm table-bordered mb-0">
+        <tr><th style="width:25%">Transportista</th><td th:text="${d.transportista.razonSocial}">t</td>
+            <th style="width:12%">RUC</th><td th:text="${d.transportista.ruc}">r</td></tr>
+        <tr><th>Placa</th><td th:text="${d.placa}">p</td><th>Licencia</th><td th:text="${d.licenciaConductor}">l</td></tr>
+    </table>
+
+    <h6>BIENES TRANSPORTADOS</h6>
+    <table class="table table-sm table-bordered">
+        <thead><tr><th>#</th><th>Código</th><th>Descripción</th><th>Lote</th><th class="text-end">Cantidad</th><th>Unid.</th><th class="text-end">Peso kg</th></tr></thead>
+        <tbody>
+        <th:block th:each="o : ${ordenes}">
+            <tr th:each="t, it : ${o.tareas}">
+                <td th:text="${it.count}">1</td>
+                <td th:text="${t.stock.lote.producto.sku}">sku</td>
+                <td th:text="${t.stock.lote.producto.descripcion}">desc</td>
+                <td th:text="${t.stock.lote.codigoLote}">lote</td>
+                <td class="text-end" th:text="${t.cantidad}">0</td>
+                <td th:text="${t.stock.lote.producto.unidad}">PQT</td>
+                <td class="text-end" th:text="${t.pesoKg}">0</td>
+            </tr>
+        </th:block>
+        <tr><th colspan="6" class="text-end">Peso bruto total (kg)</th><th class="text-end" th:text="${d.pesoTotalKg}">0</th></tr>
+        </tbody>
+    </table>
+    <p th:if="${d.pesoBalanzaKg != null}">Peso en balanza de salida: <b th:text="${d.pesoBalanzaKg}">0</b> kg
+        (diferencia <span th:text="${d.diferenciaBalanzaPct}">0</span> %)</p>
+    <p class="proto">PROTOTIPO ACADÉMICO – sin validez tributaria. En producción la guía se envía a un OSE/SUNAT.</p>
+    <p class="text-muted">Emitido por: <span th:text="${d.usuario}">u</span> · AcerLong VWS</p>
+</div>
+</body>
+</html>

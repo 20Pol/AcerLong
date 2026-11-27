@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::main})}">
+<head><title>Ubicar lotes · AcerLong VWS</title></head>
+<body>
+<main>
+    <h1 class="page">Ubicar lotes (put-away)</h1>
+    <div class="card mb-3" style="max-width: 640px"><div class="card-body">
+        <form th:action="@{/ubicaciones/sugerir}" method="get" class="row g-2 align-items-end">
+            <div class="col">
+                <label class="form-label" for="lote">Escanee o escriba el código del lote</label>
+                <input class="form-control form-control-lg text-uppercase codigo" id="lote" name="lote" required placeholder="P261105-0001">
+            </div>
+            <div class="col-auto">
+                <button class="btn btn-outline-primary btn-lg" type="button" data-qr-target="lote" data-qr-submit="true"><i class="bi bi-qr-code-scan"></i></button>
+            </div>
+            <div class="col-auto"><button class="btn btn-primary btn-lg" type="submit">Buscar</button></div>
+        </form>
+    </div></div>
+
+    <div class="card"><div class="card-header">Lotes recibidos pendientes de ubicar</div>
+        <div class="card-body p-0 table-responsive">
+            <table class="table table-hover mb-0">
+                <thead><tr><th>Lote</th><th>Producto</th><th class="text-end">Paquetes</th><th class="text-end">Peso kg</th><th>Recepción</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="l : ${lotes}">
+                    <td class="codigo" th:text="${l.codigoLote}">lote</td>
+                    <td th:text="${l.producto.descripcion}">p</td>
+                    <td class="text-end" th:text="${l.cantidad}">0</td>
+                    <td class="text-end" th:text="${#numbers.formatDecimal(l.pesoKg, 1, 'COMMA', 0, 'POINT')}">0</td>
+                    <td th:text="${l.recepcion.numero}">rec</td>
+                    <td class="text-end"><a class="btn btn-sm btn-primary" th:href="@{/ubicaciones/sugerir(lote=${l.codigoLote})}">Ubicar</a></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(lotes)}"><td colspan="6" class="text-center text-muted py-4">No hay lotes pendientes</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <th:block th:replace="~{fragments/qr :: lector}"></th:block>
+</main>
+</body>
+</html>

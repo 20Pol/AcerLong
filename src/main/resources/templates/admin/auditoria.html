@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::main})}">
+<head><title>Auditoría · AcerLong VWS</title></head>
+<body>
+<main>
+    <h1 class="page">Bitácora de auditoría</h1>
+    <div class="card"><div class="card-body p-0 table-responsive">
+        <table class="table table-sm mb-0">
+            <thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Entidad</th><th>Detalle</th></tr></thead>
+            <tbody>
+            <tr th:each="a : ${pagina.content}">
+                <td class="text-nowrap" th:text="${#temporals.format(a.fecha, 'dd/MM/yyyy HH:mm:ss')}">f</td>
+                <td th:text="${a.usuario}">u</td><td th:text="${a.accion}">a</td><td th:text="${a.entidad}">e</td>
+                <td class="small" th:text="${a.detalle}">d</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+        <div class="card-footer d-flex justify-content-between" th:if="${pagina.totalPages gt 1}">
+            <a class="btn btn-sm btn-outline-secondary" th:classappend="${pagina.first} ? 'disabled'" th:href="@{/admin/auditoria(page=${pagina.number - 1})}">Anterior</a>
+            <span class="small">Página <span th:text="${pagina.number + 1}">1</span> de <span th:text="${pagina.totalPages}">1</span></span>
+            <a class="btn btn-sm btn-outline-secondary" th:classappend="${pagina.last} ? 'disabled'" th:href="@{/admin/auditoria(page=${pagina.number + 1})}">Siguiente</a>
+        </div>
+    </div>
+</main>
+</body>
+</html>

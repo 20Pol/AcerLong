@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::main})}">
+<head><title>Kárdex · AcerLong VWS</title></head>
+<body>
+<main>
+    <h1 class="page">Kárdex por producto</h1>
+    <div class="card mb-3"><div class="card-body">
+        <form th:action="@{/inventario/kardex}" method="get" class="row g-2 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label small">Producto</label>
+                <select class="form-select" name="productoId" required>
+                    <option value="">Seleccione…</option>
+                    <option th:each="p : ${productos}" th:value="${p.id}" th:text="${p.etiqueta}" th:selected="${p.id == productoId}">p</option>
+                </select>
+            </div>
+            <div class="col-md-2"><label class="form-label small">Desde</label>
+                <input class="form-control" type="date" name="desde" th:value="${desde}"></div>
+            <div class="col-md-2"><label class="form-label small">Hasta</label>
+                <input class="form-control" type="date" name="hasta" th:value="${hasta}"></div>
+            <div class="col-md-1"><button class="btn btn-primary w-100" type="submit">Ver</button></div>
+            <div class="col-md-2" th:if="${productoId != null}">
+                <a class="btn btn-outline-primary w-100" th:href="@{/inventario/kardex.csv(productoId=${productoId},desde=${desde},hasta=${hasta})}"><i class="bi bi-filetype-csv"></i> Excel</a>
+            </div>
+        </form>
+    </div></div>
+
+    <div class="card" th:if="${pagina != null}">
+        <div class="card-header"><span th:text="${producto.etiqueta}">p</span> · saldo inicial
+            <b th:text="${#numbers.formatDecimal(saldoInicial, 1, 'COMMA', 2, 'POINT')}">0</b> kg</div>
+        <div class="card-body p-0 table-responsive">
+            <table class="table table-sm table-hover mb-0">
+                <thead><tr><th>Fecha</th><th>Tipo</th><th>Documento</th><th>Lote</th><th>Ubicación</th><th class="text-end">Cant.</th>
+                    <th class="text-end">Entrada kg</th><th class="text-end">Salida kg</th><th class="text-end">Saldo kg</th><th>Usuario</th><th>Detalle</th></tr></thead>
+                <tbody>
+                <tr th:each="m : ${pagina.content}">
+                    <td th:text="${#temporals.format(m.fecha, 'dd/MM HH:mm')}">f</td>
+                    <td><span class="estado" th:classappend="${m.tipo.name() == 'INGRESO'} ? 'e-ok' : (${m.tipo.name() == 'SALIDA'} ? 'e-bad' : (${m.tipo.name() == 'AJUSTE'} ? 'e-warn' : 'e-info'))" th:text="${m.tipo}">T</span></td>
+                    <td th:text="${m.documentoRef}">doc</td>
+                    <td class="codigo" th:text="${m.lote.codigoLote}">lote</td>
+                    <td class="codigo" th:text="${m.ubicacion != null} ? ${m.ubicacion.codigo} : ''">u</td>
+                    <td class="text-end" th:text="${m.cantidad}">0</td>
+                    <td class="text-end" th:text="${m.pesoKg.signum() gt 0} ? ${#numbers.formatDecimal(m.pesoKg, 1, 'COMMA', 2, 'POINT')} : ''">0</td>
+                    <td class="text-end" th:text="${m.pesoKg.signum() lt 0} ? ${#numbers.formatDecimal(m.pesoKg.negate(), 1, 'COMMA', 2, 'POINT')} : ''">0</td>
+                    <td class="text-end fw-bold" th:text="${#numbers.formatDecimal(m.saldoPesoKg, 1, 'COMMA', 2, 'POINT')}">0</td>
+                    <td th:text="${m.usuario}">u</td>
+                    <td class="small" th:text="${m.detalle}">d</td>
+                </tr>
+                <tr th:if="${pagina.empty}"><td colspan="11" class="text-center text-muted py-4">Sin movimientos en el periodo</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer d-flex justify-content-between" th:if="${pagina.totalPages gt 1}">
+            <a class="btn btn-sm btn-outline-secondary" th:classappend="${pagina.first} ? 'disabled'"
+               th:href="@{/inventario/kardex(productoId=${productoId},desde=${desde},hasta=${hasta},page=${pagina.number - 1})}">Anterior</a>
+            <span class="small">Página <span th:text="${pagina.number + 1}">1</span> de <span th:text="${pagina.totalPages}">1</span></span>
+            <a class="btn btn-sm btn-outline-secondary" th:classappend="${pagina.last} ? 'disabled'"
+               th:href="@{/inventario/kardex(productoId=${productoId},desde=${desde},hasta=${hasta},page=${pagina.number + 1})}">Siguiente</a>
+        </div>
+    </div>
+</main>
+</body>
+</html>

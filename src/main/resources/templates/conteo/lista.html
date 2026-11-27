@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::main})}">
+<head><title>Conteo cíclico · AcerLong VWS</title></head>
+<body>
+<main>
+    <h1 class="page">Conteo cíclico</h1>
+    <div class="card mb-3" sec:authorize="hasAnyRole('CONTROLLER','JEFE','ADMIN')"><div class="card-header">Programar conteo</div><div class="card-body">
+        <form th:action="@{/conteos}" method="post" class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label small">Criterio</label>
+                <select class="form-select" name="criterio">
+                    <option value="CLASE_A">Productos clase A</option>
+                    <option value="ZONA">Por zona</option>
+                    <option value="ALEATORIO">Aleatorio</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small">Zona (si es por zona)</label>
+                <select class="form-select" name="zonaId">
+                    <option value="">—</option>
+                    <option th:each="z : ${zonas}" th:value="${z.id}" th:text="${z.codigo + ' ' + z.nombre}">z</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small">N.° ubicaciones (aleatorio)</label>
+                <input class="form-control" type="number" name="cantidad" value="10" min="1">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small">Fecha</label>
+                <input class="form-control" type="date" name="fecha" th:value="${hoy}">
+            </div>
+            <div class="col-md-2"><button class="btn btn-primary w-100" type="submit">Programar</button></div>
+        </form>
+    </div></div>
+    <div class="card"><div class="card-body p-0 table-responsive">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>Conteo</th><th>Fecha</th><th>Criterio</th><th>Responsable</th><th>Avance</th><th>Con diferencia</th><th>Exactitud</th><th>Estado</th></tr></thead>
+            <tbody>
+            <tr th:each="c : ${conteos}">
+                <td><a class="codigo" th:href="@{/conteos/{id}(id=${c.id})}" th:text="${c.numero}">CC</a></td>
+                <td th:text="${#temporals.format(c.fechaProgramada, 'dd/MM/yyyy')}">f</td>
+                <td th:text="${c.criterio} + (${c.zona != null} ? ' ' + ${c.zona.codigo} : '')">c</td>
+                <td th:text="${c.responsable}">r</td>
+                <td th:text="${c.contados + ' / ' + #lists.size(c.detalles)}">0</td>
+                <td th:text="${c.conDiferencia}">0</td>
+                <td th:text="${c.contados gt 0} ? ${#numbers.formatDecimal(c.exactitudPct, 1, 1) + ' %'} : '—'">0</td>
+                <td th:text="${c.estado}">E</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(conteos)}"><td colspan="8" class="text-center text-muted py-4">No hay conteos programados</td></tr>
+            </tbody>
+        </table>
+    </div></div>
+</main>
+</body>
+</html>

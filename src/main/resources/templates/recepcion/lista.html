@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::main})}">
+<head><title>Recepciones · AcerLong VWS</title></head>
+<body>
+<main>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="page m-0">Recepción de camiones</h1>
+        <a class="btn btn-primary" th:href="@{/recepciones/nueva}"><i class="bi bi-plus-lg"></i> Registrar arribo</a>
+    </div>
+    <div class="card"><div class="card-body p-0 table-responsive">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>Número</th><th>Llegada</th><th>Placa</th><th>Transportista</th><th>Guía</th>
+                <th class="text-end">Peso guía kg</th><th class="text-end">Dif. %</th><th>Lotes</th><th>Estado</th><th>Avance</th></tr></thead>
+            <tbody>
+            <tr th:each="r : ${recepciones}">
+                <td><a class="codigo" th:href="@{/recepciones/{id}(id=${r.id})}" th:text="${r.numero}">REC</a></td>
+                <td th:text="${#temporals.format(r.fechaArribo, 'dd/MM HH:mm')}">fecha</td>
+                <td th:text="${r.placa}">placa</td>
+                <td th:text="${r.transportista.razonSocial}">transportista</td>
+                <td th:text="${r.guia}">guia</td>
+                <td class="text-end" th:text="${#numbers.formatDecimal(r.pesoGuiaKg, 1, 'COMMA', 0, 'POINT')}">0</td>
+                <td class="text-end" th:text="${r.diferenciaPct != null} ? ${r.diferenciaPct} : '—'">0</td>
+                <td th:text="${#lists.size(r.lotes)}">0</td>
+                <td th:replace="~{recepcion/estado :: estado(${r.estado})}">estado</td>
+                <td th:replace="~{fragments/pasos :: mini(${r.avancePct}, ${r.siguientePaso})}">avance</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(recepciones)}"><td colspan="10" class="text-center text-muted py-4">No hay recepciones registradas</td></tr>
+            </tbody>
+        </table>
+    </div></div>
+</main>
+</body>
+</html>
